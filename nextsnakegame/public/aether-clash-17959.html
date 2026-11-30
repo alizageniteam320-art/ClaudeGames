@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aether Clash: Arena</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0a0a12;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            touch-action: none; /* Prevent pinch zoom etc */
+        }
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            display: block;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            background: #111424;
+        }
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .screen {
+            background: rgba(10, 10, 18, 0.9);
+            padding: 40px;
+            border: 2px solid #0ff;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            display: none; /* Hidden by default */
+        }
+        .screen.active {
+            display: block;
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 48px;
+            color: #0ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #0ff;
+        }
+        p {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+        button {
+            background: #0ff;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 24px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #fff;
+            box-shadow: 0 0 15px #0ff;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            display: none;
+        }
+        .hud-panel {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 20px;
+            border: 1px solid #0ff;
+            border-radius: 5px;
+            font-size: 24px;
+            color: #0ff;
+        }
+        #leaderboard {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #0ff;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 18px;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            pointer-events: none;
+        }
+        .leader-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .controls-hint {
+            font-size: 16px;
+            color: #888;
+            margin-top: 15px;
+        }
+        .weapon-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .weapon-slot {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #888;
+            border-radius: 5px;
+        }
+        .weapon-slot.active {
+            border-color: #0ff;
+            color: #0ff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="hud">
+        <div>
+            <div class="hud-panel">HEALTH: <span id="health-disp">100</span> | KILLS: <span id="score-disp">0</span></div>
+            <div class="weapon-bar">
+                <div id="wpn-1" class="weapon-slot active">1</div>
+                <div id="wpn-2" class="weapon-slot">2</div>
+                <div id="wpn-3" class="weapon-slot">3</div>
+            </div>
+            <div style="margin-top: 5px; font-size: 14px; color: #aaa;">1: Assault | 2: Shotgun | 3: Sniper</div>
+        </div>
+        <div class="hud-panel">TARGET: 10 KILLS</div>
+    </div>
+    
+    <div id="leaderboard">
+        <!-- populated by js -->
+    </div>
+
+    <div class="ui-layer">
+        <div id="start-screen" class="screen active">
+            <h1>Aether Clash: Arena</h1>
+            <p>1 Player vs 3 Bots Deathmatch</p>
+            <button id="start-btn">Enter Arena</button>
+            <div class="controls-hint">
+                WASD to Move | MOUSE to Aim & Shoot<br>
+                1, 2, 3 to Switch Weapons
+            </div>
+        </div>
+        
+        <div id="game-over-screen" class="screen">
+            <h1 id="end-title">Victory!</h1>
+            <p>Your Kills: <span id="end-score"></span></p>
+            <p>Best Score: <span id="best-score"></span></p>
+            <button id="restart-btn">Play Again</button>
+        </div>
+    </div>
+</div>
+
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/VeYQlO0S2ecWCZoSBcGWns35O0h1/sessions/UZTzTsZBQSnaSu6sscj3/games/zrYrbU2Vl47WG3wWk6K4.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=wBgwyGWEbJnMJebVpr0lw5c7zxbBWRwRN80pyeRhyace2qR5u45tkgKaxrq8D2vRZyoQXzLovZVl68Yl0rgef5owJbfk8uRiRaXiiox23hFLGtgE2856feD9gxPyx9pVknMz2NqfbiNTp2Cqlf8n%2FvQlT0aMyisjsESLgPBcVLTHDsad2O3UFpUujlKaG8wn6ANrTe6LNacqYIj0GpnG3WGFdjNCXvai6E72j7kGpAqPqXjZsXBtTCQScU6WNJOlKNdJgr69goJi2ubr8vmyXBLPKetwCiYCxlC6E9lNPoX7DxNhBSGdigjrHGPLmXzQMcnTWfO89rL%2BVrNuOLljgg%3D%3D"></script>
+</body>
+</html>
