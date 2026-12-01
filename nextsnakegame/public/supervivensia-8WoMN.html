@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zombie Survival 2D - Jefes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Teko:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1b2414;font-family:'Teko','Trebuchet MS',sans-serif;color:#fff;touch-action:none}
+canvas{display:block;position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+#hud{position:absolute;top:0;left:0;right:0;padding:clamp(6px,1.5vmin,14px);display:flex;flex-direction:column;gap:5px}
+#hudTop{display:flex;justify-content:space-between;align-items:flex-start}
+.bar{width:clamp(120px,30vmin,240px);height:clamp(14px,3vmin,22px);background:rgba(0,0,0,.5);border:2px solid #fff;border-radius:12px;overflow:hidden;position:relative}
+.fill{height:100%;transition:width .2s}
+#hpFill{background:linear-gradient(#7ee36b,#2f9e2a)}
+#xpBar{width:100%;height:clamp(10px,2.2vmin,16px)}
+#xpFill{background:linear-gradient(#7fd3ff,#2a7fd1);width:0}
+.txt{font-size:clamp(16px,3.6vmin,28px);text-shadow:2px 2px 0 #000,-1px -1px 0 #000;line-height:1}
+#stats{text-align:right}
+#pw{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:10px;padding:1px 8px;font-size:clamp(15px,3.2vmin,22px);text-shadow:1px 1px 0 #000}
+#bossWrap{align-self:center;width:min(92%,520px);text-align:center}
+#bossName{font-family:'Bungee',Impact,sans-serif;font-size:clamp(12px,3vmin,20px);color:#ff7bd5;text-shadow:2px 2px 0 #000}
+#bossBar{width:100%;height:clamp(12px,2.6vmin,18px);border-color:#ff7bd5}
+#bossFill{background:linear-gradient(#ff5ab8,#8a1a6b);width:100%}
+.screen{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(30,10,10,.75),rgba(0,0,0,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;padding:10px;text-align:center;animation:fade .35s ease-out;overflow:hidden}
+@keyframes fade{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1)}}
+.hidden{display:none!important}
+h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(28px,9vmin,72px);margin:0 0 8px;color:#9be35a;text-shadow:0 4px 0 #2d5016,0 0 20px rgba(155,227,90,.5);line-height:1}
+h2{font-family:'Bungee',Impact,sans-serif;font-size:clamp(20px,6vmin,44px);margin:0 0 8px;color:#ffd23f;text-shadow:0 3px 0 #7a4a00;line-height:1.05}
+p{font-size:clamp(15px,3.6vmin,26px);margin:3px 0;text-shadow:1px 1px 0 #000}
+button{font-family:'Bungee',Impact,sans-serif}
+.big{background:linear-gradient(#e0533a,#a82a17);color:#fff;border:3px solid #fff;padding:8px 28px;font-size:clamp(18px,5vmin,34px);border-radius:12px;margin-top:12px;box-shadow:0 5px 0 #5e1408;cursor:pointer}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #5e1408}
+#opts{display:flex;flex-direction:column;align-items:center;width:100%;gap:clamp(6px,1.5vmin,12px)}
+.up{background:linear-gradient(#34495e,#22313f);border:3px solid #5dade2;width:92%;max-width:420px;padding:clamp(6px,1.6vmin,14px);text-align:left;border-radius:12px;box-shadow:0 4px 0 #111;cursor:pointer;color:#fff;display:flex;gap:10px;align-items:center}
+.up.weap{border-color:#ffb347}
+.up.uniq{border-color:#ff7bd5;background:linear-gradient(#4a2a5e,#2a1838)}
+.up:active{transform:translateY(3px)}
+.ic{font-size:clamp(22px,6vmin,40px)}
+.un{font-size:clamp(13px,3.4vmin,22px);color:#ffd23f;display:block}
+.ud{font-family:'Teko',sans-serif;font-size:clamp(15px,3.4vmin,22px);color:#d6e2ea;display:block;line-height:1}
+.pwl{font-size:clamp(14px,3vmin,20px);color:#cfe;max-width:460px}
+#lootIc{font-size:clamp(50px,16vmin,110px);animation:pop .6s ease-out;filter:drop-shadow(0 0 18px #ff7bd5)}
+#lootName{color:#ff7bd5;text-shadow:0 3px 0 #4a0a3a}
+#mute{position:absolute;right:10px;bottom:10px;pointer-events:auto;background:rgba(0,0,0,.55);border:2px solid #fff;color:#fff;border-radius:10px;font-size:clamp(14px,3vmin,20px);padding:4px 10px;z-index:20}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <div>
+        <div class="bar" style="margin-bottom:4px"><div id="hpFill" class="fill" style="width:100%"></div></div>
+        <div class="txt"><span id="wIc">🔫</span> <span id="wName">Pistola</span></div>
+      </div>
+      <div id="stats" class="txt">NIVEL <span id="lvl">1</span><br>☠ <span id="kills">0</span></div>
+    </div>
+    <div class="bar" id="xpBar"><div id="xpFill" class="fill"></div></div>
+    <div id="pw"></div>
+    <div id="bossWrap" class="hidden">
+      <div id="bossName">JEFE</div>
+      <div class="bar" id="bossBar"><div id="bossFill" class="fill"></div></div>
+    </div>
+  </div>
+  <div id="start" class="screen">
+    <h1>ZOMBIE<br>SURVIVAL</h1>
+    <p>Arrastra el dedo para moverte (o WASD / flechas)</p>
+    <p>¡Disparo automático al zombi más cercano!</p>
+    <p style="color:#9be35a">Mata zombis ➜ llena el nivel ➜ mejora armas</p>
+    <p style="color:#ff7bd5">¡Cada 10 niveles llega un JEFE! Derrótalo y gana un ARMA ÚNICA</p>
+    <p class="pwl">POWER-UPS: 🛡️Escudo ⚡Fuego rápido ❄️Congelar 💣Bomba ❤️Botiquín 👟Velocidad 🔱Triple 😡Furia</p>
+    <button class="big" id="startBtn">JUGAR</button>
+  </div>
+  <div id="over" class="screen hidden">
+    <h1 style="color:#e0533a;text-shadow:0 4px 0 #5e1408">FIN DEL JUEGO</h1>
+    <p>Nivel: <b id="oLvl"></b> &nbsp; Zombis: <b id="oKills"></b> &nbsp; Jefes: <b id="oBoss"></b></p>
+    <p>Tiempo: <b id="oTime"></b> &nbsp; Power-ups: <b id="oPw"></b></p>
+    <h2 id="oScore"></h2>
+    <p style="color:#ffd23f">Mejor: <b id="oBest"></b></p>
+    <button class="big" id="againBtn">REINTENTAR</button>
+  </div>
+  <div id="lvup" class="screen hidden">
+    <h2>¡NIVEL <span id="luN"></span>!</h2>
+    <p id="luHint">Elige una mejora</p>
+    <div id="opts"></div>
+  </div>
+  <div id="loot" class="screen hidden">
+    <h2>¡ARMA ÚNICA!</h2>
+    <div id="lootIc">👑</div>
+    <h2 id="lootName">Minigun</h2>
+    <p id="lootDesc"></p>
+    <button class="big" id="lootBtn">¡EQUIPAR!</button>
+  </div>
+  <button id="mute">🔊</button>
+</div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/I3XjncFPDxe6xm7Ib20mnHpEtk52/sessions/qP2qESddMDgr05XYXpdG/games/LJlZJye8flD4axer9gj7.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=S5Zet4pRdB0ukjaHwzsyxCuzW4plpgeiIXZKyiKxojfvBW5Me5Fa7j1U4yNtUfGz%2FkSBk6E%2Boiz7gCcEAD51Le17r2WSjl2k73pjAq0vbErQyUX7zBvJZ6sGfyyfHk%2BqnZGNpmzYZDLcqix63PqOAv33c%2B8U%2BqpYiH2wDCfP%2BF3R4B2KU3TPQT11JkxbJvO1R2H%2FeaP1WaQsZvJMGkj2UCPNVWbxKu9oBYQrzQ7wyvgNxvKi4lTw4vq2e6FT4gp7KSXukFh4N%2FzWzbjnHhyF1k1%2BGge47yLN%2FwJmnqOmqZqL0v9eOxm6sylvkv1Gn6pXkknxKKX%2FbXYScH87coRuQg%3D%3D"></script>
+</body>
+</html>
