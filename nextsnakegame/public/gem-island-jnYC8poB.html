@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gem Island</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b6f9e;font-family:'Fredoka','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:absolute;left:0;top:0}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,50,80,.55);color:#fff;text-align:center;gap:clamp(6px,2vmin,16px);padding:10px;box-sizing:border-box;transition:opacity .3s}
+.hide{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(34px,10vmin,80px);color:#ffd54a;text-shadow:0 4px 0 #b5651d,0 8px 14px rgba(0,0,0,.4);-webkit-text-stroke:2px #7a3d0c}
+h2{margin:0;font-size:clamp(22px,6vmin,44px);color:#ffd54a;text-shadow:0 3px 0 #7a3d0c}
+p{margin:0;font-size:clamp(13px,3.2vmin,20px);text-shadow:0 2px 3px #000a}
+.btn{font-family:inherit;font-weight:700;font-size:clamp(16px,4vmin,26px);padding:.4em 1.3em;border:none;border-radius:999px;background:linear-gradient(#ffe27a,#f5a623);color:#6b3405;box-shadow:0 5px 0 #a8620f,0 8px 14px #0005;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8620f}
+.chars{display:flex;gap:clamp(4px,1.5vmin,12px);flex-wrap:wrap;justify-content:center}
+.card{width:clamp(66px,19vmin,130px);padding:6px;border-radius:14px;background:rgba(255,255,255,.15);border:3px solid transparent;cursor:pointer}
+.card.sel{border-color:#ffd54a;background:rgba(255,213,74,.3)}
+.card canvas{position:static;width:100%;height:auto}
+.card b{display:block;font-size:clamp(12px,3vmin,18px)}
+.card small{font-size:clamp(9px,2.3vmin,13px);opacity:.9}
+.hb{position:absolute;font-family:inherit;font-weight:700;border:none;border-radius:12px;background:rgba(255,255,255,.85);color:#1b4f72;font-size:clamp(13px,3vmin,18px);padding:6px 10px;box-shadow:0 3px 0 #0004;cursor:pointer}
+#act{right:14px;bottom:14px;width:clamp(60px,15vmin,90px);height:clamp(60px,15vmin,90px);border-radius:50%;background:radial-gradient(#ffe27a,#f5a623);color:#6b3405}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button class="hb" id="mute" style="right:10px;top:10px">🔊</button>
+<button class="hb" id="chg" style="right:58px;top:10px">👕 Change</button>
+<button class="hb" id="act">JUMP</button>
+<div class="ov" id="title">
+<h1>Gem Island</h1>
+<p>Explore the big island & grab gems in 2 minutes!<br>Move: WASD / Arrows or tap to walk · Ability: Space / button</p>
+<p>Hidden islets hold big gems — some heroes can reach them!</p>
+<div class="chars" id="chars"></div>
+<button class="btn" id="start">Tap to Start</button>
+</div>
+<div class="ov hide" id="over">
+<h2 id="otitle">Time's Up!</h2>
+<p id="oscore"></p>
+<button class="btn" id="again">Play Again</button>
+</div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/YzSoR1p19QPtVmi4ZYJINtbnVe83/sessions/s9FZleFfwHHi9lSjc39n/games/jnYC8poBzJ3q0ifGdpJY.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=hK7aF5OeuVkm6TyI%2BTQhBY0V%2BVtZLvZYrIEKst6k6PUh0UMmPdAraaGrmSMEYLaX2NaiJHJYw4V5i%2Br3RwLG7%2BYTNqsTMbb8Q%2B%2B2keTayTGRJMr33iLi2re1Rl90s%2F1EVPrX5RcNnhjJCnQD1tPbs4WogeBY8fKTai8TS8xH%2BcvV2G65pWY02GkEBFMxbjv%2BJbGoSe9wC8DTN6Rzd%2F9sw7CL7sZDAhxV4PZ85Y3%2BsbfPvbYRvQkGh4R4VINhL5v17PMLi%2B7LCkvn40aNgvvIE6v1W9CI%2BemW7cHRSOSH%2Ba93DEb73Y%2FqT9SHuhQcRgRGbZDc%2BvPVaWOv7kg4csTFYA%3D%3D"></script>
+</body>
+</html>
