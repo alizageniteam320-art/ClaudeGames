@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trees Hate You X Kick the Piñata</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; }
+        body { 
+            background-color: #1a1a2e; 
+            font-family: 'Bungee', 'Trebuchet MS', sans-serif;
+            overflow: hidden; 
+            color: #fff;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        .ui-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(15, 20, 30, 0.85);
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+        .hidden { 
+            opacity: 0; 
+            pointer-events: none; 
+        }
+        h1 {
+            font-size: 3rem;
+            text-align: center;
+            color: #4CAF50;
+            text-shadow: 4px 4px 0px #2E7D32, -2px -2px 0px #fff;
+            margin-bottom: 10px;
+            padding: 0 20px;
+            line-height: 1.1;
+        }
+        .subtitle {
+            font-size: 1.5rem;
+            color: #FF4081;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0px #C2185B;
+        }
+        button {
+            background-color: #FF9800;
+            border: 4px solid #E65100;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Bungee', sans-serif;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 6px 0 #E65100;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        button:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #E65100;
+        }
+        #hud {
+            position: absolute;
+            top: 20px; left: 20px; right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 4px #000;
+        }
+        #rage-indicator {
+            position: absolute;
+            top: 80px; left: 50%;
+            transform: translateX(-50%);
+            color: #FF1744;
+            font-size: 2rem;
+            text-shadow: 2px 2px 0 #000, 0 0 10px #FF1744;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        #muteBtn {
+            position: absolute;
+            bottom: 20px; right: 20px;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #fff;
+            color: #fff;
+            padding: 10px;
+            border-radius: 50%;
+            width: 50px; height: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            z-index: 100;
+        }
+        .stats { text-align: center; margin-bottom: 20px; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+    <div id="hud" class="hidden">
+        <div id="healthDisplay">❤️ ❤️ ❤️</div>
+        <div id="scoreDisplay">SCORE: 0</div>
+    </div>
+    <div id="rage-indicator">🔥 RAGE MODE 🔥</div>
+    
+    <canvas id="gameCanvas"></canvas>
+
+    <button id="muteBtn">🔊</button>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="ui-screen">
+        <h1>TREES HATE YOU</h1>
+        <div class="subtitle">X KICK THE PIÑATA</div>
+        <p style="margin-bottom: 20px; text-align: center; max-width: 400px;">
+            Tap the evil trees before they attack!<br><br>
+            Smash Piñatas for RAGE MODE!
+        </p>
+        <button id="startBtn">PLAY NOW</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="ui-screen hidden">
+        <h1 style="color: #FF1744; text-shadow: 4px 4px 0px #B71C1C;">YOU DIED</h1>
+        <div class="stats">
+            <p id="finalScore">Score: 0</p>
+            <p id="bestScore" style="color: #FFD700; margin-top: 10px;">Best: 0</p>
+        </div>
+        <button id="restartBtn">TRY AGAIN</button>
+    </div>
+
+    
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/9bKwePf7WOemUSihquLwVL4zTVj2/sessions/yfH2yh8F3eSDUkF8UN1O/games/QTEBh6A7BimQRJBNwPSC.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=An%2BEaWy7Z3yVi9qGi77z7gJnTB4qq03ASSOPfoFmEKfZssGNQi5wMHnGQB5bJzBXPFif5qPsuexnb0Zli1EnUOmyBtdD0lobOu5l1GeuuSS5cs13NCYQz0rvu1GwqmQctgJ%2F%2FIRoL%2B32sS%2FfSiHCExn60XAR%2FlNNw%2Bfe8YzbXFayrHm1BHOWGN%2FizREPelMbzEWnBDWfymKV3F%2FkUas8sEOGoJzdpX4vTu9AvDEOZ7gRtKNHN9W%2FD6Z3YPNyFgHZfbjsJRxjzmr9GUI7i2gLii3Hfsda3Koq0G3MM3Jsq8n7uGcHxF4X3znRKNZ0BS2A0t8uAow2DI1K3tsQcjXJBg%3D%3D"></script>
+</body>
+</html>
