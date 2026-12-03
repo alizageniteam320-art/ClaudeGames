@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Avengers: Doomsday</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Bungee&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0610;font-family:'Orbitron','Trebuchet MS',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.txt{text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8)}
+#bossBox{position:absolute;top:clamp(6px,2vh,18px);left:50%;transform:translateX(-50%);width:min(80vw,620px);text-align:center}
+#bossName{font-family:'Bungee','Impact',sans-serif;font-size:clamp(12px,2.6vmin,22px);letter-spacing:2px;color:#9dff9a}
+.bar{height:clamp(8px,1.8vmin,16px);background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden;position:relative}
+.fill{height:100%;width:100%;transition:width .2s ease-out}
+#bossFill{background:linear-gradient(90deg,#1c7a2a,#5dff6a)}
+#bossGhost{position:absolute;top:0;left:0;height:100%;background:#fff6;transition:width .8s ease-in .2s}
+#pBox{position:absolute;left:clamp(6px,2vw,20px);bottom:clamp(6px,2vh,20px);width:min(42vw,300px)}
+#heroName{font-family:'Bungee','Impact',sans-serif;font-size:clamp(12px,2.8vmin,22px)}
+#hpFill{background:linear-gradient(90deg,#b3141d,#ff5a4a)}
+#spFill{background:linear-gradient(90deg,#d79a10,#fff27a);width:0}
+.lbl{font-size:clamp(8px,1.5vmin,11px);opacity:.8;margin:3px 0 2px}
+#heroes{display:flex;gap:6px;margin-top:6px}
+.hi{font-size:clamp(8px,1.5vmin,11px);padding:3px 6px;border:2px solid #fff4;border-radius:6px;background:#0008}
+.hi.on{border-color:#ffd54a;background:#ffd54a33}
+#score{position:absolute;right:clamp(6px,2vw,20px);top:clamp(46px,9vh,80px);font-size:clamp(11px,2.2vmin,18px);text-align:right}
+#banner{position:absolute;top:32%;width:100%;text-align:center;font-family:'Bungee','Impact',sans-serif;font-size:clamp(22px,7vmin,64px);color:#9dff9a;opacity:0;transition:opacity .4s,transform .4s;transform:scale(.8)}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,0,0,.55));opacity:0;transition:opacity .3s}
+#wflash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
+.pop{position:fixed;font-family:'Bungee','Impact',sans-serif;pointer-events:none;font-size:clamp(14px,3vmin,26px);transform:translate(-50%,-50%);text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,10,30,.55),rgba(0,0,0,.92));text-align:center;padding:10px;box-sizing:border-box;z-index:5}
+.ov h1{font-family:'Bungee','Impact',sans-serif;margin:0;font-size:clamp(26px,8vmin,78px);line-height:1;background:linear-gradient(180deg,#fff,#ffcf5a 45%,#c2410c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a0a0a) drop-shadow(0 0 18px #ff5a1a88)}
+.ov h2{font-size:clamp(12px,3vmin,24px);color:#9dff9a;margin:6px 0 10px;letter-spacing:3px}
+.ov p{font-size:clamp(9px,2vmin,14px);max-width:600px;opacity:.85;line-height:1.6;margin:4px}
+.btn{pointer-events:auto;margin-top:14px;font-family:'Bungee','Impact',sans-serif;font-size:clamp(14px,3.4vmin,26px);padding:.5em 1.4em;border:3px solid #ffd54a;border-radius:12px;background:linear-gradient(180deg,#d6281e,#7a0c0c);color:#fff;cursor:pointer;box-shadow:0 0 20px #ff3b1a88;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#mute{position:fixed;top:8px;right:8px;z-index:6;width:clamp(30px,6vmin,44px);height:clamp(30px,6vmin,44px);border-radius:50%;border:2px solid #fff6;background:#0009;color:#fff;font-size:clamp(14px,3vmin,20px);cursor:pointer}
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
+#joy{position:absolute;left:clamp(10px,4vw,40px);bottom:clamp(90px,20vh,150px);width:clamp(90px,22vmin,140px);height:clamp(90px,22vmin,140px);border-radius:50%;background:#fff1;border:2px solid #fff4;pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:#fff5}
+#tbtns{position:absolute;right:clamp(8px,3vw,30px);bottom:clamp(10px,3vh,30px);display:grid;grid-template-columns:repeat(2,auto);gap:8px;pointer-events:auto}
+.tb{width:clamp(54px,13vmin,80px);height:clamp(54px,13vmin,80px);border-radius:50%;border:2px solid #fff7;background:#0009;color:#fff;font-family:'Bungee',sans-serif;font-size:clamp(9px,2.2vmin,13px)}
+#tAtk{background:#b3141dcc}#tUlt{background:#c98a0bcc}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="bossBox"><div id="bossName" class="txt">DOCTOR DOOM — PHASE I</div><div class="bar"><div id="bossGhost" style="width:100%"></div><div id="bossFill" class="fill"></div></div></div>
+  <div id="score" class="txt">SCORE 0</div>
+  <div id="banner" class="txt"></div>
+  <div id="pBox">
+    <div id="heroName" class="txt">IRON MAN</div>
+    <div class="lbl txt">HEALTH</div><div class="bar"><div id="hpFill" class="fill"></div></div>
+    <div class="lbl txt">ASSEMBLE METER [E]</div><div class="bar"><div id="spFill" class="fill"></div></div>
+    <div id="heroes"><span class="hi on" id="h0">1 IRON</span><span class="hi" id="h1">2 THOR</span><span class="hi" id="h2">3 CAP</span></div>
+  </div>
+</div>
+<div id="flash"></div><div id="wflash"></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div>
+<div id="tbtns"><button class="tb" id="tSw">SWAP</button><button class="tb" id="tUlt">ULT</button><button class="tb" id="tDash">DASH</button><button class="tb" id="tAtk">ATTACK</button></div></div>
+<button id="mute">🔊</button>
+<div class="ov" id="title">
+  <h1>AVENGERS<br>DOOMSDAY</h1>
+  <h2>DEFEAT DOCTOR DOOM</h2>
+  <p>WASD / Arrows — move &nbsp;•&nbsp; Click / J — attack &nbsp;•&nbsp; Space / Shift — dash (invulnerable)<br>1 / 2 / 3 or Q — swap hero &nbsp;•&nbsp; E — Avengers Assemble ultimate<br>Watch for glowing hands, red rings and green shockwaves — dash through them!</p>
+  <p id="bestT"></p>
+  <button class="btn" id="startBtn">TAP TO ASSEMBLE</button>
+</div>
+<div class="ov" id="end" style="display:none">
+  <h1 id="endT">VICTORY</h1><h2 id="endS"></h2><p id="endB"></p>
+  <button class="btn" id="againBtn">FIGHT AGAIN</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/k9CEYKnZjNhIjAYoIfhiQpAfxEB2/sessions/QHZBlwfmTMq9HJ32nIEQ/games/zP8S8yvuJjNGiX9qfxiI.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=ADRLZIzGxZlYAWZIhrS3ANAFQGJTZxdNazacbxCdYOi7YaGeKE5ZOo4xNxZNIPGYUgXkH8zEM43nOZ%2FXC3JTNA0N5RdfCcNB5UwpJ7aHHC5qBIszQsCpYIHJE0ThWy9utqDUGSNBngK2b9kkjeNt9Wvlz1hYUx%2F2DCZVTyQF%2Fs4sEq4%2Fy8mbBd1BFTkC0pbUWzSbXrQgbv8fNjV4lKMSFd0MxknavFsprlQQOk9k%2BzmM6x%2Bv3UvS2aVkwJjAwF7tAVMS4vgAB58HKPvhULOrFK4tOAXuAj0zoyzR%2FTY2W8K66ap4XtlPgQWsceCDFfplthjFA85TPCg%2BoTioY4w%2F%2Fw%3D%3D"></script>
+</body>
+</html>
