@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zone Royale</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2a1f;font-family:'Russo One','Trebuchet MS',sans-serif;touch-action:none;user-select:none}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:600px;transform-origin:center center}
+canvas{position:absolute;left:0;top:0;width:960px;height:600px;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(20,40,30,.85),rgba(5,10,8,.95));color:#fff;text-align:center}
+.hide{display:none!important}
+h1{font-size:64px;margin:0;color:#ffd23f;text-shadow:0 5px 0 #b3541e,0 8px 18px #000;letter-spacing:2px}
+h2{font-size:40px;margin:0 0 8px;color:#ffd23f;text-shadow:0 4px 0 #b3541e}
+p{margin:6px;color:#cfe8d5;text-shadow:0 2px 3px #000}
+.btn{font-family:inherit;font-size:22px;padding:12px 28px;margin:8px;border:none;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(#ff8c42,#e0531e);box-shadow:0 5px 0 #8e2f0d,0 8px 14px rgba(0,0,0,.5);text-shadow:0 2px 0 #8e2f0d}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8e2f0d}
+.btn.g{background:linear-gradient(#4fc77a,#2b8f50);box-shadow:0 5px 0 #18552e,0 8px 14px rgba(0,0,0,.5);text-shadow:0 2px 0 #18552e}
+.btn.b{background:linear-gradient(#55a6ff,#2c6fd1);box-shadow:0 5px 0 #173e7a,0 8px 14px rgba(0,0,0,.5);text-shadow:0 2px 0 #173e7a}
+#slots{display:grid;grid-template-columns:repeat(5,150px);gap:8px;margin:12px}
+.slot{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 4px;font-size:14px}
+.slot .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:5px;border:2px solid #000}
+.slot.h{border-color:#ffd23f;background:rgba(255,210,63,.15)}
+#code{font-size:28px;color:#ffd23f;letter-spacing:6px}
+#mute{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.4);color:#fff;font-size:20px;cursor:pointer;z-index:5}
+small{color:#9fb8a6;font-size:13px}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="c" width="960" height="600"></canvas>
+<div id="title" class="ov">
+<h1>ZONE ROYALE</h1>
+<p>10 players drop in. Only one walks out.</p>
+<p><small>P1: WASD move · Mouse aim · Click/Space shoot &nbsp;|&nbsp; Touch: left stick move, right stick aim+fire</small></p>
+<button class="btn" id="toLobby">TAP TO PLAY</button>
+</div>
+<div id="lobby" class="ov hide">
+<h2>LOBBY</h2>
+<div>Lobby code: <span id="code"></span></div>
+<p><small>Friends join on this device (local co-op): Friend uses Arrow keys to move + Enter to shoot (aims where they move).<br>Empty slots are filled with bots.</small></p>
+<div id="slots"></div>
+<div><button class="btn b" id="addF">+ ADD FRIEND</button><button class="btn" id="remF">− REMOVE</button><button class="btn g" id="start">START MATCH</button></div>
+</div>
+<div id="over" class="ov hide">
+<h2 id="ovT">VICTORY ROYALE</h2>
+<p id="ovS" style="font-size:22px"></p>
+<p id="ovB"></p>
+<div><button class="btn g" id="again">PLAY AGAIN</button><button class="btn b" id="back">LOBBY</button></div>
+</div>
+<button id="mute">🔊</button>
+</div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/cuPzwOX4LFhYxgOYlofsFWlwBMz1/sessions/9ysjzXWV2RD2LzvUOAnZ/games/bhqTV6rNhl3nAqbQPsNd.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=iRdxTTskD%2FNGQYWRAz8%2FI4knvpP8sX5nsHw84nTVFCj10q%2Fsmvs%2FpHt2juZhOUCDyUK6IpJbuyOfh9ztOdAfxVDM9uta%2B9VUZLTmtH9BKF8UcnDyky73j0OAvbaDoWYgMaFTbw%2BHGaELIsISLbSGRcq8zTz3YDE%2FTVrT7RCUa9SXV1UDpZvaSNj53w0vuojI13XhLwiJ7V0olwGypFbonX5lgMWuy4hg9opNdiL2T3npTXZ41QcHSJqos9r12N18b0NLjLJjy4%2BdaBHBY34Da9%2F7RJLy4AI%2BbkXyzGjTxeoXANPvQOZOvDZ3mvp2l2fWKO6H3eUge2ntslmJUQfePA%3D%3D"></script>
+</body>
+</html>
