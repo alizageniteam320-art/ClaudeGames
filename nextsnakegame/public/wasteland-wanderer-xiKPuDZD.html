@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wasteland Wanderer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3a35c;font-family:'Fredoka','Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none;z-index:5}
+.chip{background:rgba(40,30,50,.55);color:#fff;border:2px solid rgba(255,214,120,.8);border-radius:14px;padding:4px 12px;font-size:clamp(14px,3.4vmin,22px);font-weight:700;text-shadow:0 2px 0 #3a2a1a;margin-bottom:6px}
+.chip b{color:#ffd166}
+#mute{pointer-events:auto;cursor:pointer;background:rgba(40,30,50,.6);border:2px solid #ffd166;color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:10;background:radial-gradient(ellipse at center,rgba(40,25,50,.35),rgba(40,25,50,.75));color:#fff;padding:16px;box-sizing:border-box;transition:opacity .4s}
+.overlay.hidden{opacity:0;pointer-events:none}
+h1{font-family:'Bungee','Trebuchet MS',sans-serif;font-size:clamp(28px,9vmin,72px);margin:0 0 8px;color:#ffd166;text-shadow:0 4px 0 #b8451f,0 8px 18px rgba(0,0,0,.5);line-height:1.05}
+h2{font-family:'Bungee',sans-serif;font-size:clamp(24px,7vmin,54px);margin:0 0 10px;color:#ffd166;text-shadow:0 4px 0 #b8451f}
+p{font-size:clamp(13px,3.4vmin,20px);margin:6px 0;max-width:560px;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.btn{margin-top:16px;font-family:'Bungee',sans-serif;font-size:clamp(16px,4.5vmin,28px);padding:12px 28px;border:none;border-radius:18px;background:linear-gradient(#ffd166,#f08a3e);color:#4a2412;box-shadow:0 6px 0 #a3461b,0 10px 20px rgba(0,0,0,.4);cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a3461b}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.pop{position:fixed;z-index:6;font-family:'Bungee',sans-serif;font-size:clamp(16px,4vmin,26px);color:#ffd166;text-shadow:0 2px 0 #7a3415,0 0 8px rgba(0,0,0,.5);pointer-events:none;transform:translate(-50%,-50%);animation:rise .9s ease-out forwards}
+@keyframes rise{0%{opacity:0;margin-top:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;margin-top:-60px;transform:translate(-50%,-50%) scale(1)}}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div><div class="chip">⭐ <b id="score">0</b></div><div class="chip">📏 <span id="dist">0</span>m</div></div>
+  <button id="mute">🔊</button>
+</div>
+<div id="title" class="overlay">
+  <h1>Wasteland<br>Wanderer</h1>
+  <p>Stroll through the sunny ruins and collect caps 🟡, mushrooms 🍄 and stars ⭐.</p>
+  <p>←/→ or swipe: change lane · Space/↑/tap: jump (twice for double jump) · ↓/swipe down: slide</p>
+  <p>Hop over barrels and gaps, slide under rusty beams.</p>
+  <p id="bestT"></p>
+  <button class="btn" id="startBtn">Tap to Start</button>
+</div>
+<div id="over" class="overlay hidden">
+  <h2>Journey's End</h2>
+  <p id="finalTxt"></p>
+  <p id="bestTxt"></p>
+  <button class="btn" id="againBtn">Play Again</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/58ybSfRAesOrxOFcjbP4wbxjhqm2/sessions/SZJ54HL2sX9L40EIUrMv/games/xiKPuDZDMHgGj0QSE2Z2.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=eC8%2Bls2eVjnpnDXoH4PdlkTAh0r3EguIZ5rdJzoMM7VHV4Fn24Dy5Cd8TkQQnG3Ufp7zX6tiJ1AgqGEeK8gK8c%2FssgXKWdKx4roV3H3FzRrBpQ5eW2y4iUGWkdgm7Mw%2BDYt4UoBcgonvzc2vOMVMh%2BCxWDBQ8TarCCjd9Pek25wP5GRKYgB5Efv3gfxc7xStU9lhhLyOfNBEcYftzSuDS%2BdVuN8%2FpAaulE0VGdIe%2BxnGDH8IjBh2TUUAqExmfhM9I0eev5pep0Fmj89QLzYgE7i5%2BgV3ls%2F4kfJkjEO1Uu9VqPBIKB8wvYVDGpq0npTXx1vg9LCu1RK9MElSHfRmzw%3D%3D"></script>
+</body>
+</html>
