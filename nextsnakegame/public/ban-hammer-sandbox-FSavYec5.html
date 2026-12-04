@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ban Hammer Sandbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1d2b3a;font-family:'Fredoka','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:absolute;left:0;top:0}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.pill{background:rgba(20,30,45,.8);color:#fff;padding:5px 10px;border-radius:14px;border:2px solid #f4c542;font-size:clamp(11px,2.6vmin,16px);text-shadow:0 2px 0 #000}
+#tools{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+.btn{font-family:inherit;font-weight:700;font-size:clamp(11px,2.8vmin,16px);padding:8px 12px;border-radius:12px;border:3px solid #fff;color:#fff;cursor:pointer;background:linear-gradient(#5aa0ff,#2f63d6);box-shadow:0 3px 0 #1a3a80;text-shadow:0 1px 0 #000}
+.btn.on{background:linear-gradient(#ff6b6b,#c62f3c);box-shadow:0 3px 0 #7a1520}
+.btn.green{background:linear-gradient(#6fdc6f,#2f9e44);box-shadow:0 3px 0 #1d5e28}
+#panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.3,1.6,.5,1);background:rgba(15,22,35,.95);border:3px solid #f4c542;border-radius:16px;padding:12px;width:min(90vw,360px);max-height:80vh;overflow:auto;z-index:10;color:#fff}
+#panel.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#panel h2{margin:0 0 8px;color:#f4c542;text-align:center;text-shadow:0 2px 0 #000}
+#panel .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#cmd{width:100%;box-sizing:border-box;font-family:monospace;padding:6px;border-radius:8px;border:2px solid #5aa0ff;background:#0a0f18;color:#7f7}
+#log{font-family:monospace;font-size:11px;color:#9cf;height:60px;overflow:auto;margin-top:6px;background:#0a0f18;border-radius:8px;padding:4px}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#2b4a6b,#0d1622);z-index:20;color:#fff;text-align:center;padding:10px}
+#title h1{font-size:clamp(30px,9vmin,72px);margin:0;color:#f4c542;text-shadow:0 5px 0 #a8322d,0 8px 10px #000}
+#title p{font-size:clamp(12px,3vmin,18px);max-width:500px;margin:6px}
+#mute{position:absolute;top:8px;right:8px;z-index:6;padding:5px 9px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span class="pill" id="sAlive">NPCs: 0</span><span class="pill" id="sSp">Spawned: 0</span><span class="pill" id="sBan">Banned: 0</span><span class="pill" id="sBest">Best: 0</span></div>
+<button class="btn" id="mute">🔊</button>
+<div id="tools"><button class="btn green on" id="tSpawn">👤 Spawn</button><button class="btn" id="tBan">🔨 Ban</button><button class="btn" id="tPanel">⚙ Admin</button></div>
+<div id="panel">
+<h2>ADMIN PANEL</h2>
+<div style="font-size:13px;margin-bottom:4px">Spawn type:</div>
+<div class="grid" id="types"></div>
+<div class="grid">
+<button class="btn" data-a="spawn10">+10 Random</button>
+<button class="btn" data-a="banall">🔨 Ban All</button>
+<button class="btn" data-a="chaos">🌀 Chaos: OFF</button>
+<button class="btn" data-a="freeze">❄ Freeze: OFF</button>
+<button class="btn" data-a="party">🎉 Party</button>
+<button class="btn" data-a="close">✖ Close</button>
+</div>
+<input id="cmd" placeholder="/spawn guard 5, /ban thief, /clear, /help">
+<div id="log">Type /help for commands.</div>
+</div>
+<div id="title"><h1>BAN HAMMER<br>SANDBOX</h1>
+<p>You are the ADMIN. Tap/click to spawn NPCs. Switch to 🔨 (or right-click / hold B) to ban them. Tab opens the Admin Panel.</p>
+<p style="color:#f4c542">Thieves steal coins, guards chase thieves, zombies infect villagers!</p>
+<button class="btn green" id="start" style="font-size:24px;margin-top:10px">▶ Tap to Start</button></div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/9rVMmT7bQebsGs4DJYn52YQBe1Y2/sessions/pFZZBse8ju9V5Cv8Lk3j/games/FSavYec58upYmiFd4ity.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=nmHav2wnlLMrE1unPlRYdHhN%2FwPk787il8jKks7QfYpE8C5kqzIWazSARZwusjv4yQ4J5wrVdDE5N5yw%2BG88d1BqsRxFUhnK4Z2ccJsxEgahPm0HcdjPuiM4%2FZEfcQ2otq95MpP4amzg%2BXuDbciqEbDACqYXi63OZxJtBuGPzgUBUZi7NMZ1QNkUKHY7xj%2FdP1MDSfMdEi%2BBSeBdQ5aIMIFS7V0DYc5O%2FQC%2BMEMGCD%2BVHZwMwjBAZ%2BQddNXuI%2BQbAfjgh4EeEgDbOmm0EZMxUuQ%2F%2BZ4jWHxloLaLHGkpTSL6yvMSE%2FL%2BjVLirD6bxEyB22Eh1%2BzI%2FF6cBCv2XLDiZA%3D%3D"></script>
+</body>
+</html>
