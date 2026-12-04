@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Behind the Counter — Game One</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a1210;font-family:'Fredoka','Trebuchet MS',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+.ui{position:fixed;pointer-events:none;z-index:5}
+#hud{top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{background:linear-gradient(180deg,rgba(40,26,20,.85),rgba(20,12,10,.85));border:2px solid #c98a4b;border-radius:12px;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.4);text-shadow:0 2px 0 #000}
+#locBox .loc{font-weight:700;font-size:clamp(13px,2.4vmin,20px);color:#ffd79a}
+#locBox .day{font-size:clamp(11px,1.9vmin,15px);opacity:.9}
+#obj{font-size:clamp(11px,2vmin,16px);margin-top:4px;color:#fff}
+#counter{font-size:clamp(11px,2vmin,16px);color:#9fe0ff;margin-top:2px}
+#stressBox{min-width:clamp(110px,22vmin,200px);text-align:right}
+#stressBox .lbl{font-size:clamp(11px,1.9vmin,15px);font-weight:600}
+#stressBar{height:12px;background:#2b1b18;border-radius:8px;overflow:hidden;border:1px solid #000;margin-top:4px}
+#stressFill{height:100%;width:0;background:linear-gradient(90deg,#6fd36f,#f2c94c,#e0453a);transition:width .3s}
+#mute{position:fixed;right:10px;top:clamp(70px,12vmin,96px);z-index:20;pointer-events:auto;background:rgba(30,20,16,.85);border:2px solid #c98a4b;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+#prompt{left:50%;bottom:clamp(90px,16vmin,130px);transform:translateX(-50%);font-size:clamp(13px,2.4vmin,19px);font-weight:600;display:none;white-space:nowrap}
+#prompt .key{display:inline-block;background:#ffd79a;color:#2a1a10;border-radius:6px;padding:0 7px;margin-right:6px;text-shadow:none}
+#progress{height:6px;background:#333;border-radius:4px;margin-top:4px;overflow:hidden;display:none}
+#progress div{height:100%;width:0;background:#7fe3ff}
+#dlg{left:50%;bottom:10px;transform:translateX(-50%);width:min(94vw,720px);display:none;pointer-events:auto;cursor:pointer;z-index:15}
+#dlg .name{font-weight:700;color:#ffd79a;font-size:clamp(14px,2.6vmin,20px)}
+#dlg .text{font-size:clamp(13px,2.4vmin,18px);line-height:1.35;min-height:2.6em;margin-top:2px}
+#dlg .hint{font-size:11px;opacity:.6;text-align:right}
+#choices button{display:block;width:100%;text-align:left;margin-top:6px;font-family:inherit;font-size:clamp(12px,2.2vmin,16px);background:#3a2820;color:#fff;border:2px solid #c98a4b;border-radius:8px;padding:6px 10px;cursor:pointer}
+#choices button:hover{background:#5a3a2a}
+#fade{inset:0;background:#000;opacity:1;transition:opacity .6s ease;z-index:30}
+#flashRed{inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(160,0,10,.75) 100%);opacity:0;transition:opacity .25s;z-index:6}
+#card{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:31;opacity:0;transition:opacity .6s}
+#card h1{margin:0;font-family:'Cinzel','Georgia',serif;font-size:clamp(26px,7vmin,64px);color:#ffd79a;text-shadow:0 4px 0 #3a1a0a,0 0 20px rgba(0,0,0,.8);text-align:center;padding:0 10px}
+#card p{font-size:clamp(14px,3vmin,24px);opacity:.85;text-align:center;padding:0 12px}
+#breathe{left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(18px,4.5vmin,40px);font-weight:700;color:#ffdede;text-shadow:0 0 10px #f00,0 3px 0 #000;display:none;text-align:center}
+#qte{left:50%;top:38%;transform:translate(-50%,-50%);display:none;text-align:center;z-index:12}
+#qteKey{font-size:clamp(50px,14vmin,110px);font-weight:700;color:#fff;text-shadow:0 0 18px #f22,0 5px 0 #000;transition:transform .1s}
+#qteBar{width:clamp(140px,30vmin,260px);height:10px;background:#300;border:2px solid #000;border-radius:6px;overflow:hidden;margin:6px auto}
+#qteBar div{height:100%;background:#ff4040;width:100%}
+#qteTxt{font-size:clamp(12px,2.4vmin,18px);text-shadow:0 2px 0 #000}
+#qteBtns{display:none;margin-top:8px;pointer-events:auto}
+#qteBtns button{width:54px;height:54px;font-size:26px;margin:3px;border-radius:12px;border:2px solid #c98a4b;background:#3a1a18;color:#fff}
+.pop{position:fixed;z-index:8;pointer-events:none;font-weight:700;font-size:clamp(14px,2.6vmin,22px);text-shadow:0 2px 0 #000,0 0 6px #000;transform:translate(-50%,-50%);white-space:nowrap}
+.bub{position:fixed;z-index:7;pointer-events:none;transform:translate(-50%,-100%);background:#fff;color:#2a1a10;border-radius:10px;padding:2px 7px;font-weight:700;font-size:clamp(11px,2vmin,15px);border:2px solid #2a1a10;white-space:nowrap}
+.bub .pat{height:4px;background:#ddd;border-radius:2px;margin-top:2px;overflow:hidden}
+.bub .pat div{height:100%;background:#4caf50}
+.screen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(70,36,20,.92),rgba(10,5,5,.97));padding:12px;box-sizing:border-box}
+.screen h1{font-family:'Cinzel','Georgia',serif;font-size:clamp(26px,7.5vmin,70px);margin:0;color:#ffd79a;text-shadow:0 5px 0 #4a1c0c,0 0 24px rgba(255,120,60,.35);line-height:1.05}
+.screen h2{font-size:clamp(14px,3.2vmin,26px);margin:6px 0 10px;color:#ff9b7a;font-weight:600}
+.screen p{font-size:clamp(12px,2.3vmin,17px);max-width:640px;margin:4px 0;opacity:.9;line-height:1.35}
+.btn{pointer-events:auto;margin-top:14px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(16px,3.4vmin,26px);padding:10px 28px;border-radius:14px;border:3px solid #2a1206;background:linear-gradient(180deg,#ffcf7a,#e0873a);color:#2a1206;cursor:pointer;box-shadow:0 5px 0 #6a2e10;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#touch{display:none}
+#joy{position:fixed;left:0;bottom:0;width:50%;height:45%;z-index:9;pointer-events:auto}
+#joyBase{position:fixed;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;z-index:10;pointer-events:none;transform:translate(-50%,-50%)}
+#joyKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,215,154,.8)}
+#actBtn{position:fixed;right:18px;bottom:22px;width:78px;height:78px;border-radius:50%;background:linear-gradient(180deg,#ffcf7a,#e0873a);border:3px solid #2a1206;color:#2a1206;font-weight:700;font-family:inherit;font-size:16px;z-index:10;pointer-events:auto;box-shadow:0 4px 0 #6a2e10}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" class="ui">
+ <div class="panel" id="locBox"><div class="loc" id="locTxt">Maple Hollow</div><div class="day" id="dayTxt"></div><div id="obj"></div><div id="counter"></div></div>
+ <div class="panel" id="stressBox"><div class="lbl">Stress <span id="stressNum">0</span>%</div><div id="stressBar"><div id="stressFill"></div></div></div>
+</div>
+<button id="mute">🔊</button>
+<div id="prompt" class="ui panel"><span class="key" id="pkey">E</span><span id="ptxt"></span><div id="progress"><div></div></div></div>
+<div id="flashRed" class="ui"></div>
+<div id="breathe" class="ui">BREATHE<br><span style="font-size:.5em">press SPACE / tap ACT</span></div>
+<div id="qte" class="ui"><div id="qteKey">↑</div><div id="qteBar"><div></div></div><div id="qteTxt">Endure!</div><div id="qteBtns"><button data-d="left">←</button><button data-d="up">↑</button><button data-d="down">↓</button><button data-d="right">→</button></div></div>
+<div id="dlg" class="ui panel"><div class="name" id="dlgName"></div><div class="text" id="dlgText"></div><div id="choices"></div><div class="hint">E / Space / tap to continue</div></div>
+<div id="touch"><div id="joy"></div><div id="joyBase"><div id="joyKnob"></div></div><button id="actBtn">ACT</button></div>
+<div id="fade" class="ui"></div>
+<div id="card" class="ui"><h1 id="cardT"></h1><p id="cardS"></p></div>
+<div id="title" class="screen">
+ <h1>Behind the Counter</h1>
+ <h2>Game One — The Hollow &amp; The Horned</h2>
+ <p>You are <b>Mack Dorsey</b>, grumpy owner of the only decent diner in Maple Hollow. Three ordinary days. Then a bang downstairs at 2 AM...</p>
+ <p>Move: <b>WASD / Arrows</b> or drag left side · Act: <b>E / Space</b> or ACT button (hold to scrub) · Drag screen to look around</p>
+ <p>Keep your <b>Stress</b> below 100%.</p>
+ <button class="btn" id="startBtn">Tap / Press to Start</button>
+ <p id="bestTxt" style="margin-top:10px;opacity:.7"></p>
+</div>
+<div id="end" class="screen" style="display:none">
+ <h1 id="endT"></h1><h2 id="endS"></h2><p id="endP"></p><p id="endScore"></p>
+ <button class="btn" id="againBtn">Play Again</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/1S70VSlC0qOZ0VGW5QtIvEofNGM2/sessions/civtvibc7q6wuMCVawlb/games/2MRc4JKudzXNyTZ2wjdF.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=C1Pa1Cch0jxoNb9Nj71QXFhzxihYNYf%2Fa7EdEQIUK7Sj8zp8V%2FJiSS2MsA2OqRWTgboGtwlMz4cmJrpzxtpkSi6GjoevzvsGOX3V2gQko5qgMABtMpPLBIeYRe5kvS9BGSZpIci%2BjE13FPP6KUWnDEg%2B1ggJwqLgH5npHkD67AQ3F9eabL%2BPl5Sig5LeIXKthcdW6n2B5SBk3r2jyiAvz%2FwH61sA6eTWfrp%2BkKEBryfWIVoIlgAAQOnSBAqNF9dqyc996abSbU%2Bcnsm9pCvyxAItStDznrdxO7JXX13IAlPEiA6q3t%2BTXWmfmpRlig90XWqyJ%2FGiu3pi3%2B8ugeznfw%3D%3D"></script>
+</body>
+</html>
