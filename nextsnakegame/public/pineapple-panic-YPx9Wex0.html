@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pineapple Panic: Escape the Sponge</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Creepster&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a0f05;font-family:'Lilita One','Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-start;padding:clamp(6px,2vmin,16px);pointer-events:none;color:#fff;text-shadow:0 3px 0 #5a2a00,0 0 6px #000;font-size:clamp(16px,4vmin,30px)}
+.pill{background:rgba(60,30,5,.55);border:3px solid #ffb43a;border-radius:30px;padding:4px 14px}
+#mute{pointer-events:auto;cursor:pointer}
+#danger{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,0,0,0);transition:box-shadow .2s}
+#flash{position:fixed;inset:0;pointer-events:none;background:#ffe27a;opacity:0}
+#cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 4px #000;display:none;pointer-events:none}
+#msg{position:fixed;top:22%;left:0;right:0;text-align:center;color:#7dff7a;font-size:clamp(18px,5vmin,40px);text-shadow:0 3px 0 #064,0 0 10px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,rgba(255,170,40,.5),rgba(40,15,0,.92));padding:12px;box-sizing:border-box}
+.ov h1{font-family:'Creepster','Lilita One',cursive;font-size:clamp(36px,11vmin,96px);margin:0;color:#ffd23a;text-shadow:0 5px 0 #7a3300,0 0 20px #000;letter-spacing:2px;line-height:1}
+.ov p{font-size:clamp(14px,3.6vmin,24px);margin:8px 0;max-width:600px;text-shadow:0 2px 0 #000}
+.btn{margin-top:14px;font-family:inherit;font-size:clamp(20px,5vmin,36px);padding:10px 34px;border-radius:40px;border:4px solid #fff;background:linear-gradient(#7de04a,#2f9a1a);color:#fff;text-shadow:0 2px 0 #145;cursor:pointer;box-shadow:0 6px 0 #145a0a;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#joy{position:fixed;left:4vmin;bottom:4vmin;width:30vmin;height:30vmin;max-width:160px;max-height:160px;border-radius:50%;background:rgba(255,200,80,.2);border:3px solid rgba(255,220,120,.6);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:rgba(255,210,90,.8)}
+.pop{position:fixed;left:50%;top:45%;transform:translate(-50%,0);color:#ffd23a;font-size:clamp(24px,7vmin,52px);text-shadow:0 3px 0 #7a3300;pointer-events:none;transition:all .9s cubic-bezier(.2,.8,.3,1)}
+</style>
+</head>
+<body>
+<div id="danger"></div><div id="flash"></div><div id="cross"></div><div id="msg">🚪 EXIT UNLOCKED! RUN!</div>
+<div id="hud"><div class="pill">🍔 <span id="bc">0</span>/8</div><div class="pill">⏱ <span id="tm">0.0</span>s</div><div class="pill" id="mute">🔊</div></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="ov" id="title"><h1>Pineapple Panic</h1><p>You're trapped in the pineapple! An <b style="color:#ff5555">EVIL SPONGE</b> with grabby arms is hunting you.</p><p>Collect all 8 🍔 burgers to unlock the exit door, then escape!</p><p style="opacity:.85">WASD / Arrows to move · Mouse to look<br>Touch: left stick moves · drag right side to look</p><button class="btn" id="startBtn">Tap to Start</button></div>
+<div class="ov" id="end" style="display:none"><h1 id="endT">CAUGHT!</h1><p id="endP"></p><p id="endB"></p><button class="btn" id="againBtn">Play Again</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/Jzjr0m0jbKYOljTo7xatDxncXZF2/sessions/d9FYdNOWSiMyg70oF2gT/games/YPx9Wex0lZNfXvTODtyV.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=vI14dK3rnDIOYGNBVkCVvBRyw5SsSOkEsPnPm39STtP8xDcGfJV5CZhDDHldNYpJQhffUkRfiZ5ZIfVvmtP4N6SbcjuKCDsrRvW7I5Xpe79wA%2BRfYxsUBSlu%2BWxCgsnKLTMn6buxx%2FS4ED1jN0xPEkJ4hOhd3q9yRKZakAzao7VAcsFI2g50vz%2BqQcaassw8dp17JajYKKh5SHQOziIlnmusbub04pBIV7C81INTnk8mHl89qfJFvqW1s%2FcSMvOBBQeoZdvW5YO9rnMPlg87Qkqkv9bxf%2BZn7oa7bO7Y0ufQiLG10OCRdfuIdxclGTFdChHx0IILMnAflMiyfhxCjg%3D%3D"></script>
+</body>
+</html>
