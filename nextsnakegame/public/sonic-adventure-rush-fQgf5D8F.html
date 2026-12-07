@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sonic Adventure Rush 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#3a8fe0;font-family:'Russo One','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;left:0;top:0;right:0;pointer-events:none;padding:clamp(6px,1.5vmin,16px);color:#fff;text-shadow:2px 2px 0 #12306b,-1px -1px 0 #12306b,1px -1px 0 #12306b,-1px 1px 0 #12306b;font-size:clamp(14px,3.2vmin,28px);display:none}
+#hud .row{margin-bottom:4px}
+#hud .lbl{color:#ffd21f}
+#lives{position:fixed;left:clamp(6px,1.5vmin,16px);bottom:clamp(6px,1.5vmin,16px);color:#fff;font-size:clamp(14px,3.2vmin,28px);text-shadow:2px 2px 0 #12306b;pointer-events:none;display:none}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,rgba(20,60,160,.55),rgba(5,15,60,.85));color:#fff;z-index:10;padding:10px;box-sizing:border-box}
+.ov h1{margin:0;font-size:clamp(28px,9vmin,84px);color:#ffd21f;text-shadow:0 4px 0 #b3400b,0 8px 18px rgba(0,0,0,.5);transform:skew(-8deg);letter-spacing:2px;line-height:1}
+.ov h2{margin:.3em 0;font-size:clamp(16px,4.5vmin,36px);color:#5cc8ff;text-shadow:2px 2px 0 #0a2a6b}
+.ov p{font-size:clamp(11px,2.6vmin,20px);margin:.35em 0;text-shadow:1px 1px 0 #000;max-width:90vw}
+.btn{pointer-events:auto;margin-top:clamp(8px,2.5vmin,22px);font-family:inherit;font-size:clamp(16px,4vmin,32px);padding:.4em 1.3em;border:4px solid #fff;border-radius:40px;background:linear-gradient(#ffdd3a,#f08a00);color:#7a2400;cursor:pointer;box-shadow:0 6px 0 #a54500,0 10px 20px rgba(0,0,0,.4);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.rank{font-size:clamp(50px,16vmin,140px)!important;color:#ff3b3b!important;text-shadow:0 5px 0 #fff,0 10px 20px #000!important}
+#mute{position:fixed;right:clamp(6px,1.5vmin,16px);top:clamp(6px,1.5vmin,16px);z-index:20;width:clamp(34px,7vmin,52px);height:clamp(34px,7vmin,52px);border-radius:50%;border:3px solid #fff;background:rgba(18,48,107,.7);color:#fff;font-size:clamp(16px,3.5vmin,26px);cursor:pointer}
+.pop{position:fixed;pointer-events:none;color:#ffe14d;font-size:clamp(14px,3.5vmin,28px);text-shadow:2px 2px 0 #7a2400;animation:up .9s ease-out forwards;transform:translate(-50%,-50%);z-index:5}
+@keyframes up{to{margin-top:-60px;opacity:0}}
+#reticle{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #ff3030;border-radius:50%;box-shadow:0 0 10px #ff3030;pointer-events:none;display:none;z-index:4;animation:spin 0.6s linear infinite}
+#reticle:after{content:'';position:absolute;inset:8px;border:3px dashed #ffde00;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+#touch{display:none}
+#joy{position:fixed;left:3vmin;bottom:9vmin;width:26vmin;height:26vmin;max-width:160px;max-height:160px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.5);z-index:6}
+#knob{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:rgba(255,255,255,.6)}
+#jbtn{position:fixed;right:4vmin;bottom:9vmin;width:22vmin;height:22vmin;max-width:130px;max-height:130px;border-radius:50%;background:radial-gradient(#5cc8ff,#1b5fd1);border:4px solid #fff;color:#fff;font-family:inherit;font-size:clamp(14px,4vmin,24px);z-index:6}
+#banner{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:clamp(26px,8vmin,70px);color:#ffd21f;text-shadow:0 4px 0 #b3400b;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5}
+</style>
+</head>
+<body>
+<div id="hud"><div class="row"><span class="lbl">SCORE</span> <span id="sc">0</span></div><div class="row"><span class="lbl">TIME</span> <span id="tm">0:00</span></div><div class="row"><span class="lbl">RINGS</span> <span id="rg">0</span></div></div>
+<div id="lives">SONIC × <span id="lv">3</span></div>
+<div id="reticle"></div>
+<div id="banner"></div>
+<button id="mute">🔊</button>
+<div id="touch"><div id="joy"><div id="knob"></div></div><button id="jbtn">JUMP</button></div>
+<div class="ov" id="title"><h1>SONIC<br>ADVENTURE RUSH</h1><h2>Emerald Coast Escape</h2><p>WASD / Arrows: run • SPACE: jump</p><p>SPACE in air: HOMING ATTACK (red target) or air dash</p><p>Rings protect you • Reach the GOAL RING!</p><p id="bestT"></p><button class="btn" id="startBtn">PRESS TO START</button></div>
+<div class="ov" id="endS" style="display:none"><h1 id="endH">GAME OVER</h1><p id="endInfo"></p><div id="rankBox"></div><p id="endBest"></p><button class="btn" id="againBtn">PLAY AGAIN</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/EUCyD15AkJSicdcrIPXH2GnlTe03/sessions/g5hPyiy8a1PdWd4Cdwr1/games/fQgf5D8FA7kQoUl7gHGi.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=Rj6yOhWJSuqZbIg2L4fENkXbchUOvVGmonRFdZKaB0AX7SV3ZFKvFAOP2JwM46eA74qhnihepbZ9lr8cq3in2NPoFJpqP8ChPJZ2pPA%2BNnBTHs3WKL1gjKYhJCEsWfcsDl1QcDcxEUkc%2FbNcbfNDKJD507FDgwp5dYUrn%2B7EcINi4Kqcwo6QwLzVl%2FX1kB69rhhA6wUJnoyQdTcdpvIS8pf5ZjO3RkptOocOgntQPseIECvT59F%2FrI6XRN1Tu8d0romYLczyudmvGYcElYJ4SF3PLG1UUpGKFFQ1AtNjQbMcQffK1iETQInEIe2sZcC1LNI8mkfVbPlPdmgevFHHBw%3D%3D"></script>
+</body>
+</html>
