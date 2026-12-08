@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Northwoods Hockey 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1d17;font-family:'Russo One','Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:linear-gradient(#173d2f,#0d261d);border:3px solid #e8dcb5;border-radius:12px;padding:5px 14px;color:#fff;font-size:clamp(14px,3.2vmin,26px);text-shadow:2px 2px 0 #000;box-shadow:0 4px 12px #0008;z-index:5;white-space:nowrap}
+.tm{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#time{color:#f6d36b;min-width:3.2em;text-align:center}
+#mute{position:fixed;top:8px;right:8px;z-index:6;font-size:20px;width:42px;height:42px;border-radius:50%;border:3px solid #e8dcb5;background:#173d2f;color:#fff;cursor:pointer}
+#btns{position:fixed;right:12px;bottom:12px;display:flex;gap:10px;z-index:5}
+#btns button{width:clamp(64px,16vmin,96px);height:clamp(64px,16vmin,96px);border-radius:50%;border:3px solid #fff;font-family:inherit;font-size:clamp(12px,3vmin,18px);color:#fff;text-shadow:1px 1px 0 #000;box-shadow:0 4px 10px #0009;cursor:pointer}
+#shootB{background:radial-gradient(circle at 35% 30%,#ff6a6a,#a6192e)}
+#passB{background:radial-gradient(circle at 35% 30%,#4fbf8a,#154734)}
+#hint{position:fixed;left:10px;bottom:10px;color:#fff;font-size:clamp(10px,2.2vmin,14px);text-shadow:1px 1px 0 #000;opacity:.8;z-index:5;max-width:45vw}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0d2a20cc,#050f0bee);z-index:10;transition:opacity .4s}
+#ov .box{text-align:center;color:#fff;padding:20px;max-width:90vw}
+#ov h1{margin:0;font-size:clamp(28px,8vmin,72px);color:#e8dcb5;text-shadow:0 4px 0 #a6192e,0 8px 14px #000;letter-spacing:2px}
+#ov p{font-size:clamp(12px,2.8vmin,20px);margin:10px 0;text-shadow:1px 1px 0 #000}
+#ov button{font-family:inherit;font-size:clamp(16px,4vmin,28px);padding:12px 30px;border-radius:40px;border:3px solid #fff;background:linear-gradient(#ce3448,#8a1424);color:#fff;cursor:pointer;margin-top:10px;box-shadow:0 6px 0 #4d0b14;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#flash{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:clamp(40px,14vmin,120px);color:#f6d36b;text-shadow:0 5px 0 #a6192e,0 10px 20px #000;z-index:7;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div class="tm"><span class="sw" style="background:#154734"></span>NWD <span id="s1">0</span></div><span id="time">3:00</span><div class="tm"><span id="s2">0</span> IRN <span class="sw" style="background:#1f4fa8"></span></div></div>
+<button id="mute">🔊</button>
+<div id="btns"><button id="passB">PASS</button><button id="shootB">SHOOT</button></div>
+<div id="hint">WASD/Arrows or drag to skate · Space shoot · E pass</div>
+<div id="flash">GOAL!</div>
+<div id="ov"><div class="box"><h1>NORTHWOODS<br>HOCKEY</h1><p>You skate for the green Northwoods (ring under your player).<br>Score more than the Iron Wolves in 3 minutes!</p><p>Keys: WASD/Arrows · Space = Shoot · E = Pass<br>Touch: drag to skate · buttons to shoot/pass</p><p id="bestT"></p><button id="go">TAP TO START</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/biEKG8HYSzNkhy8uSBjCWiqGHmw2/sessions/qzwaoF2iqecSxRrSOYFo/games/YHurJRoySwDaAATibtt5.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=Cu0ounGmyJqFOPgPk4xo896JU9K3b5kmiapezkRRkxfT2G4YSDuH6U6XtBPjc2KgMGIFdfWWj2VSG%2Foy53dk1GL1gSYQOnstIWvGELeLUHWMtmwxeg0OKb5t%2BQAukBnduF9fcT2XMYHvGemiXdA6AeBiyqN2UpCj6z3CMVtUYmXKdnpqJJ%2FizSP%2Fz%2BQVlNgrHJFaiKzypg%2Fb5iaWSy%2BxForDD5lBOZbslSsfHuzZTu1RQyFUeK2J9CMOFz6eeACatF3sz2o43Z36ocS5GP4RZzi%2BNfKMLlzGQa0gKsmDGWZtS3vY6Q5sT%2B9HXps15ETZGLufepYc6X2Jo%2FZjXAr4Ag%3D%3D"></script>
+</body>
+</html>
