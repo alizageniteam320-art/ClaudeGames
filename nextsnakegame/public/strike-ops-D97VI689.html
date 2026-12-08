@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Strike Ops: Capture the Flag</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141b22;font-family:'Russo One','Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(20,30,40,.75),rgba(5,8,12,.95));color:#fff;text-align:center;z-index:5;padding:10px;box-sizing:border-box}
+.ov h1{font-size:clamp(28px,8vmin,72px);margin:0 0 .2em;color:#ffd34d;text-shadow:0 4px 0 #7a4a00,0 0 20px rgba(255,200,60,.5);letter-spacing:2px}
+.ov p{font-size:clamp(11px,2.6vmin,18px);margin:.3em 0;color:#cfe3f0;max-width:640px;text-shadow:0 2px 0 #000}
+.btn{margin-top:1em;font-family:inherit;font-size:clamp(16px,4vmin,28px);padding:.5em 1.4em;border:none;border-radius:12px;background:linear-gradient(#ffd34d,#f29b1d);color:#3a2300;cursor:pointer;box-shadow:0 5px 0 #8a5200,0 8px 20px rgba(0,0,0,.5);transition:transform .15s}
+.btn:hover{transform:scale(1.06)}
+.hide{display:none}
+#mute{position:absolute;top:8px;right:8px;z-index:6;width:40px;height:40px;border-radius:10px;border:2px solid #fff6;background:#0008;color:#fff;font-size:20px;cursor:pointer}
+.blue{color:#5cb8ff}.red{color:#ff5c5c}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="mute">🔊</button>
+<div id="title" class="ov">
+<h1>STRIKE OPS</h1>
+<p style="color:#ffd34d;font-size:clamp(14px,3.4vmin,24px)">CAPTURE THE FLAG</p>
+<p>Steal the <span class="red">RED</span> flag and bring it to your <span class="blue">BLUE</span> base. First to 3 captures wins!</p>
+<p>🖥 WASD move · Mouse aim · Click shoot · Right-click / E knife · Q swap · R reload</p>
+<p>📱 Left stick move · Right stick aim &amp; fire · 🔪 knife button</p>
+<p id="bestT"></p>
+<button class="btn" id="startB">TAP TO DEPLOY</button>
+</div>
+<div id="over" class="ov hide">
+<h1 id="ovT">VICTORY</h1>
+<p id="ovS"></p>
+<p id="ovB"></p>
+<button class="btn" id="againB">PLAY AGAIN</button>
+</div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/xwXLDLjQSBZLtrmaxe4tI445o8i1/sessions/3Pog5kHpPm1KAW1Ip5nf/games/D97VI6895twn7XWz4bBd.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=NxP1hoomSL71hRh35Aadp4MYJYiyUEce8ZSzfJwJX7pMohndifQJI7tqbJtcq0yC6kcGh5C01PD%2B3C0amdrNplsYzf1xKKtuxabbM3u%2Bhe5tDk5h52cByypDWkZAsBzSl6pRsjY7bEr9MGjCjBSlotSImNCt4rX4oi5Hv4x9R5vhXsdsk%2BMT8cbHlIPX%2Br5fb4rPZfKVer7olzZzC1LczBvXXvHqq0oUVBBjnkVKxo6Diy%2FBTSdqCWojTt2TWMyS0isjJx2apxPBb4VASpaFTMs11B6HTBHii4EvPujw4U0JNz4NMGTmMRJxD%2FadIEHyHcs4W%2FVm9tEcRo2is2X%2FhQ%3D%3D"></script>
+</body>
+</html>
