@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zombie Street Sweeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a1e24;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;display:block}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,24,30,.82);z-index:10}
+.box{background:#2b323c;border:4px solid #fff;border-radius:14px;padding:clamp(12px,3vmin,36px) clamp(16px,5vmin,56px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8),8px 8px 0 rgba(0,0,0,.5);max-width:88vw;max-height:88vh;overflow:hidden;box-sizing:border-box}
+h1{font-family:'Bungee','Impact',sans-serif;color:#fff;font-size:clamp(24px,7vmin,60px);margin:0 0 8px;text-shadow:4px 4px 0 #000;letter-spacing:2px}
+p{font-family:'Russo One','Arial Black',sans-serif;color:#ecf0f1;font-size:clamp(12px,2.6vmin,20px);line-height:1.5;margin:0 0 clamp(10px,2.5vmin,24px);text-shadow:1px 1px 2px #000}
+.y{color:#f1c40f}.r{color:#eb4d4b}
+button{font-family:'Bungee','Impact',sans-serif;background:#eb4d4b;color:#fff;border:4px solid #fff;padding:clamp(8px,2vmin,14px) clamp(20px,4vmin,40px);font-size:clamp(16px,3.5vmin,28px);border-radius:8px;cursor:pointer;box-shadow:4px 4px 0 #000;transition:transform .1s}
+button:hover{transform:scale(1.05)}button:active{transform:translate(4px,4px);box-shadow:none}
+#over{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="start" class="screen"><div class="box">
+<h1>Street Sweeper</h1>
+<p>Day 41. The horde is everywhere.<br>You and Mia must reach the <span class="y">evac chopper</span> at <span class="y">2000P</span>.<br><br>
+<span class="y">SHOOT</span>: Space / tap the 🔥 button<br><span class="y">JUMP</span>: W / ↑ / tap the ⬆ button</p>
+<button id="startBtn">Tap to Start</button></div></div>
+<div id="over" class="screen"><div class="box">
+<h1 id="overTitle">Game Over</h1>
+<p id="overText"></p>
+<button id="restartBtn">Try Again</button></div></div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/i3tDKp8vDQX49a23qysfsB6rzxm2/sessions/4kJXXOq5N2SNj4sK0MhG/games/HzFx1ubFsGCVTsfyT2LL.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=WeJ7k6DthNn6qvJ9CWLV08cDtU%2Ff%2Fgla1EhajH%2FWbEn46ZA3Yt9VOidg2jWWmLs3Lo9XBfelFvQrIjP7aM6b0a73Kqtoh6N2gGiM9V2vzGodJEwc9o5NXZ%2FoBlBG33prOC0EwL2I%2FCpajud94CELRUyWd0ORcmCJaJ4fRCIqoRpD7zUoZg1lDC7XUKaz%2BLXJwh4VLKiHn6dmTZ7CTBmxCdwQRY%2BzNJEFwuQu%2B5hc6RvDs%2BX4cAtxDJmd8KP4ccJ206qF76jiZa9urso7SGK%2F5gxhzhgHtTlmE4qjjtvSjPEMTvP8cXjKKmZgj76UOVY3jPyo3AxtqXD%2B6BdYwyE3aw%3D%3D"></script>
+</body>
+</html>
