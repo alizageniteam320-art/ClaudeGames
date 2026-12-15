@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spider Garden 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1d2b3a;font-family:'Fredoka','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(6px,1.5vmin,14px);pointer-events:none;color:#fff;text-shadow:0 2px 0 #0008,0 0 6px #0006;font-size:clamp(13px,2.6vmin,22px);font-weight:700}
+.pill{background:#0006;border:2px solid #fff3;border-radius:14px;padding:4px 10px;margin:2px}
+#xpbar{width:clamp(90px,22vmin,200px);height:10px;background:#0007;border-radius:6px;overflow:hidden;margin-top:4px}
+#xpfill{height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff7b39);transition:width .3s}
+#mute{pointer-events:auto;cursor:pointer}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#1d2b3acc,#0b1420ee);color:#fff;text-align:center;z-index:10;padding:10px;box-sizing:border-box}
+.ov h1{font-size:clamp(30px,9vmin,80px);margin:0;color:#ffd23f;text-shadow:0 4px 0 #a34a14,0 8px 18px #000}
+.ov p{font-size:clamp(13px,2.8vmin,20px);margin:6px;max-width:560px;line-height:1.4}
+.btn{margin-top:14px;font-family:inherit;font-weight:700;font-size:clamp(16px,4vmin,28px);padding:10px 30px;border:none;border-radius:40px;background:linear-gradient(#ffd23f,#ff7b39);color:#3a1c05;box-shadow:0 5px 0 #a34a14,0 8px 20px #0008;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.hidden{display:none!important}
+.pop{position:fixed;color:#ffd23f;font-weight:700;font-size:clamp(16px,3.5vmin,28px);text-shadow:0 2px 0 #000;pointer-events:none;animation:up 1s ease-out forwards;z-index:5}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+#msg{position:fixed;top:22%;width:100%;text-align:center;color:#fff;font-size:clamp(20px,6vmin,48px);font-weight:700;text-shadow:0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:4}
+.tb{position:absolute;pointer-events:auto;width:clamp(54px,13vmin,84px);height:clamp(54px,13vmin,84px);border-radius:50%;background:#fff3;border:3px solid #fff8;color:#fff;font-weight:700;font-size:clamp(11px,2.6vmin,16px);display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 #000}
+#joy{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff6;background:#fff1;display:none;transform:translate(-50%,-50%)}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fffa}
+#flash{position:fixed;inset:0;background:#f00;opacity:0;pointer-events:none;transition:opacity .4s}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div><div class="pill">🕷️ Level <span id="lvl">1</span>/10<div id="xpbar"><div id="xpfill"></div></div></div><div class="pill">🪰 Prey: <span id="score">0</span></div></div>
+ <div style="text-align:right"><div class="pill">❤️ <span id="lives">3</span></div><div class="pill">🕸️ Webs: <span id="webs">3</span></div><div class="pill" id="mute">🔊</div></div>
+</div>
+<div id="msg"></div><div id="flash"></div>
+<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div>
+ <div class="tb" id="bWeb" style="right:4vmin;bottom:20vmin">SHOOT</div>
+ <div class="tb" id="bJump" style="right:20vmin;bottom:5vmin">JUMP</div>
+ <div class="tb" id="bBuild" style="right:4vmin;bottom:4vmin">WEB</div>
+</div>
+<div class="ov" id="title"><h1>🕷️ Spider Garden</h1>
+<p>Hunt flies & beetles to grow into a mighty spider. Reach <b>Level 10</b> to win!</p>
+<p>WASD/Arrows move · Drag mouse to look · <b>Click/F</b> shoot web · <b>Space</b> jump · <b>E</b> build trap web<br>Avoid the pond 💧 and watch for bird shadows 🐦 — move away before it dives!</p>
+<button class="btn" id="start">Tap / Press to Start</button></div>
+<div class="ov hidden" id="over"><h1 id="otitle">Game Over</h1><p id="otext"></p><p id="obest"></p><button class="btn" id="again">Play Again</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/uLmPdIugR8RbAYAdblBQ196uI6l2/sessions/e51POZBjFxySOw5auOiF/games/Ab8emuiPDNxOxYYI2nZy.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=bWOhMVe7gYDt2kkfjn7vhhdgauVRFlLPTsOzV81EOqbIgYDJCBo6uOZtr5DKcmQsc3eoYMjQuKMCiNuCjtnqkpG2j%2BUruVDuhpQMxH8p055A7lpWoEee0cuVKIJcByEXPjQGKnwZ%2B2WrzTi7SBBDUV5tW5nyIkZ21dQRHBVt5uK1WK2O9KrDoDp3OSOi3jOXlJH0Ub5yBq7n6jAFbxR2UQKPBFEzoaobgpa1BmbeTT3IpPSi0NDkpfEpme407ysBQGhskaCVFTmmKwZHdE0nr6yKdJrG%2BkuJ6fcTYp9qfeabmxGxk%2FrYG0lUifXO3OzA6IBxz7nvpXDGkr%2Blfqv%2BTA%3D%3D"></script>
+</body>
+</html>
