@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reef Rush - Underwater Runner</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#04304f;font-family:'Fredoka','Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #032a45,0 0 8px #0a5a8a}
+.stat{position:absolute;top:10px;font-weight:700;font-size:clamp(16px,4.5vmin,30px);background:rgba(3,40,70,.45);padding:4px 12px;border-radius:14px;border:2px solid rgba(120,230,255,.4)}
+#score{left:10px}#coins{right:60px;color:#ffe066}
+#mute{position:fixed;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(120,230,255,.6);background:rgba(3,40,70,.6);color:#fff;font-size:20px;cursor:pointer;z-index:20;pointer-events:auto}
+#dashbar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(50vw,240px);height:14px;border-radius:8px;background:rgba(3,40,70,.6);border:2px solid rgba(120,230,255,.6);overflow:hidden}
+#dashfill{height:100%;width:100%;background:linear-gradient(90deg,#3ee8ff,#a6fff2)}
+#dashlbl{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font-size:clamp(11px,3vmin,16px);opacity:.85}
+#pw{position:absolute;top:56px;left:10px;font-size:clamp(13px,3.5vmin,20px);font-weight:600}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(ellipse at center,rgba(4,60,100,.55),rgba(2,20,40,.85));z-index:10;transition:opacity .4s ease;padding:10px;box-sizing:border-box}
+.screen.hide{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(36px,12vmin,90px);color:#7ff3ff;text-shadow:0 4px 0 #0b5b8c,0 8px 18px #000;letter-spacing:2px;animation:bob 2.4s ease-in-out infinite}
+h2{margin:0;font-size:clamp(28px,9vmin,64px);color:#ff8fa3;text-shadow:0 4px 0 #6b1c33,0 6px 14px #000}
+p{margin:6px 0;font-size:clamp(13px,3.6vmin,22px);text-shadow:0 2px 0 #032a45}
+.btn{margin-top:14px;font-family:inherit;font-weight:700;font-size:clamp(18px,5vmin,30px);color:#043a5c;background:linear-gradient(#a6fff2,#3ee8ff);border:3px solid #fff;border-radius:40px;padding:10px 34px;cursor:pointer;box-shadow:0 6px 0 #0b5b8c,0 10px 20px rgba(0,0,0,.4);animation:pulse 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.pop{position:fixed;font-weight:700;font-size:clamp(16px,4.5vmin,28px);color:#ffe066;text-shadow:0 2px 0 #6b4a00;pointer-events:none;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s;z-index:5}
+</style>
+</head>
+<body>
+<div id="hud">
+<div class="stat" id="score">0 m</div>
+<div class="stat" id="coins">🪙 0</div>
+<div id="pw"></div>
+<div id="dashlbl">DASH (Space / Tap)</div>
+<div id="dashbar"><div id="dashfill"></div></div>
+</div>
+<button id="mute">🔊</button>
+<div class="screen" id="title">
+<h1>REEF RUSH</h1>
+<p>Swim through the reef, dodge danger, grab coins!</p>
+<p>← → change lane · ↑ swim up · ↓ dive · Space dash</p>
+<p>Mobile: swipe to move · tap to dash</p>
+<p>🪸 Coral & mines: swim up · 🪼 Jellyfish: dive · 🦈 Sharks: change lane</p>
+<button class="btn" id="startBtn">Tap to Start</button>
+</div>
+<div class="screen hide" id="over">
+<h2>GAME OVER</h2>
+<p id="finalScore" style="font-size:clamp(20px,6vmin,40px)">Score: 0</p>
+<p id="bestScore">Best: 0</p>
+<button class="btn" id="againBtn">Play Again</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/72891zSNEIVMk6m9FDPg9Lh8pSx2/sessions/nnhda70dwIqymC6ZaQSU/games/18nhLWNwX4XiqAeiom54.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=wQmGHvTWhvSNtqqXAMDsaZ5JaGkFF3mf3cX82N3nGJLOwC6%2FnqhlLQhFMYGI%2BtfN5%2Fh27Evhw8lc8gWzbOMyL48rHSXUOxMbLHY7TQfLlhKz%2FICXH75DmiFgf%2BuUYcdjAPzZM%2BqJSYPEpFk12TSq4rxoK%2BNjxJ2K7QOQvfnTegWyVnpZE32ZpRv%2BLUwqWrRckfNvBjUptS6v7WYhgJTmObeUezgVywBKCefLdQ120weX69ksXI3VwOFEdfHkakR3vBC27mFviybBn5tQck9Kw1XlG81jkSdnpIPqk5UFSQcnsw4NZUQcaU%2BoAyH8xTWovvcgxzX7pBpj4Vl8fTqUaQ%3D%3D"></script>
+</body>
+</html>
