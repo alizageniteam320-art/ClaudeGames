@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Operation Dustline — Fireteam</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141517;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;cursor:crosshair}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,11,12,.55);z-index:5}
+.card{background:linear-gradient(#2a2a24,#1a1b18);border:2px solid #8f7a5a;border-radius:12px;padding:clamp(12px,3vmin,28px);text-align:center;color:#e8dcc0;font-family:'Share Tech Mono',monospace;max-width:min(92vw,560px);max-height:92vh;overflow:auto;box-shadow:0 10px 40px #000a}
+.card h1{font-family:'Russo One','Arial Black',sans-serif;color:#f2c14e;margin:0 0 4px;font-size:clamp(24px,6vmin,46px);text-shadow:0 3px 0 #000,0 0 18px #f2c14e55;letter-spacing:2px}
+.card h2{margin:0 0 10px;font-size:clamp(12px,2.6vmin,17px);color:#c9b28a;font-weight:normal}
+.card p{font-size:clamp(11px,2.3vmin,15px);line-height:1.45;margin:6px 0}
+.btn{margin-top:12px;font-family:'Russo One',sans-serif;font-size:clamp(15px,3.4vmin,22px);background:linear-gradient(#6b7a42,#4b5a2a);color:#fff;border:2px solid #c9d68f;border-radius:8px;padding:10px 26px;cursor:pointer;text-shadow:0 2px 0 #000}
+.btn:hover{filter:brightness(1.15)}
+#mute{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;background:#000a;color:#f2c14e;border:1px solid #8f7a5a;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:13px;padding:3px 10px;cursor:pointer}
+.k{color:#f2c14e}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<button id="mute">SOUND: ON</button>
+<div id="ov"><div class="card" id="card"></div></div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/iLabytYiA1hYsb9W62CcABNVhxo1/sessions/L0YwohZkO2qwy0juHNhF/games/DlO40GfR1tGWqL2RBh3L.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=oKYDZWSWznGqqKZ0zV%2Br7aozWHlJXF9iu69%2FyaehCGPNidwRbUC1Q2ZPfYo4zT6dKu41OqbSZBHSS%2FbjSzfqVfMXg3v4py8getrIh7GEEo0JdOPYdj5qxnWRM5P7n3rmoPYqDl9yP%2BTDH%2BEDDf9Sog7bdUSni0p%2Fworxq2X9w%2BSqlVQ328aWDzP1LVP4Fu3NmezMcgwX3EZ%2BC8SHzFHrrFPlk7%2Brs0d%2Fsr0sSQ4pEm9%2FwwPoufLXC7c3LfBHhSjxQlEGfD3KeodIBU%2B6S0bMNOLAW83%2Bf7cgwmI%2FTBbPANAQGWlxUbmdJG9KikyZrGQfIrVIYOuZBJ%2BWqjnDktAvMA%3D%3D"></script>
+</body>
+</html>
