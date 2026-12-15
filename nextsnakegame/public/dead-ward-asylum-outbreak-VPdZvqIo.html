@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>DEAD WARD: ASYLUM OUTBREAK</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07080c}
+body{font-family:'Russo One','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:absolute;top:0;left:0;cursor:crosshair}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;text-align:center;padding:10px}
+#startScreen{background:radial-gradient(ellipse at center,rgba(40,10,10,.85) 0%,rgba(0,0,0,.97) 80%)}
+#gameOverScreen{background:rgba(0,0,0,.88);display:none}
+.tt{font-family:'Creepster','Impact',cursive;font-size:clamp(40px,10vw,96px);color:#d01010;text-shadow:0 0 20px #f00,3px 3px 0 #300;letter-spacing:4px;animation:tp 2s infinite;line-height:1}
+.tt2{font-size:clamp(14px,3.2vw,28px);color:#8fd;text-shadow:0 0 12px #3fb;letter-spacing:6px;margin-top:4px}
+@keyframes tp{0%,100%{text-shadow:0 0 20px #f00,3px 3px 0 #300}50%{text-shadow:0 0 50px #f22,3px 3px 0 #300}}
+.st{font-size:clamp(10px,1.8vw,14px);color:#a77;letter-spacing:3px;margin:10px 0 20px}
+.btn{padding:12px 36px;font-size:clamp(14px,2.4vw,20px);font-family:'Russo One','Trebuchet MS',sans-serif;background:linear-gradient(180deg,#a00,#400);color:#fdd;border:2px solid #f33;border-radius:8px;cursor:pointer;letter-spacing:2px;margin:6px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:scale(1.06);box-shadow:0 0 24px rgba(255,0,0,.6)}
+.ci{color:#c99;font-size:clamp(9px,1.5vw,13px);margin-top:16px;line-height:1.9}
+.sc{color:#ddd;font-size:clamp(13px,2.2vw,20px);margin:6px 0}
+#shop{position:absolute;inset:0;z-index:150;background:rgba(5,5,10,.94);display:none;flex-direction:column;padding:10px}
+#shopHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#shopHead h2{font-family:'Creepster',cursive;color:#f44;font-size:clamp(24px,5vw,40px);letter-spacing:2px;text-shadow:0 0 10px #f00}
+#shopMoney{color:#7f7;font-size:clamp(14px,3vw,22px);text-shadow:0 0 8px #0f0}
+#shopList{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding-bottom:10px}
+.card{background:linear-gradient(180deg,#1d2026,#111317);border:2px solid #333;border-radius:8px;padding:8px;color:#ccc;font-size:12px}
+.card h3{font-size:15px;margin-bottom:4px}
+.card .row{display:flex;justify-content:space-between;margin:2px 0}
+.bar{height:5px;background:#333;border-radius:3px;margin:2px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f80,#ff4)}
+.card button{width:100%;margin-top:6px;padding:7px;font-family:'Russo One',sans-serif;border-radius:6px;border:1px solid #6a6;background:#264;color:#dfd;cursor:pointer;font-size:13px}
+.card button.dis{background:#333;border-color:#555;color:#888;cursor:not-allowed}
+.card button.eq{background:#335;border-color:#88f;color:#ccf}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="startScreen" class="scr">
+<div class="tt">DEAD WARD</div>
+<div class="tt2">ASYLUM OUTBREAK</div>
+<div class="st">— SURVIVE ENDLESS WAVES OF THE UNDEAD —</div>
+<button class="btn" id="startBtn">▶ ENTER THE ASYLUM</button>
+<div class="sc" id="bestTxt"></div>
+<div class="ci">WASD — Move · Mouse — Aim &amp; Shoot · SHIFT — Sprint · SPACE — Dash<br>R — Reload · Q / Wheel / 1-9 — Swap weapon · B — Shop between waves<br>Touch: left stick moves · touch right side to aim &amp; fire</div>
+</div>
+
+<div id="gameOverScreen" class="scr">
+<div class="tt" style="font-size:clamp(40px,9vw,80px)">YOU DIED</div>
+<div class="sc" id="finalScore"></div>
+<div class="sc" id="finalBest" style="color:#fc6"></div>
+<div class="st">Your money &amp; weapons are saved</div>
+<button class="btn" id="retryBtn">↻ TRY AGAIN</button>
+</div>
+
+<div id="shop">
+<div id="shopHead"><h2>WEAPON SHOP</h2><div id="shopMoney">$0</div><button class="btn" id="shopClose" style="padding:8px 20px">✕ CLOSE</button></div>
+<div id="shopList"></div>
+</div>
+
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/TuvxFuootfUFn0xVyCefJlcmY2C3/sessions/4CZxpI8kcYYgDNb6UvWx/games/VPdZvqIo1Y1UboVgCAit.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=rVQYN7rdQJbB1w2tkOdvap9PAmSeNazFClmL1yE9XRL6rUUmPmpSptuz%2F%2Bx5X3jQbHutVqmWnrcLNEmQb2rQmAGZa67X%2FRmRr8lE%2FfJ0H6v%2Bvvj7epLtHGTqhVG1Bn7lPEiy34%2FkzgCeXb1latffFzq1tbGC4JoRJQNdxdH%2BEVSan0XFXt9AG5xXO0JY8S7TIIB5cdx7Z7e1GlT91tAvL1EtimZ0BSPdJq7dOqeMKYlAWjmyFzeHwLx3pv9XvQeFw8WKCeLvhDNjcYPplUpDa8oOYedNR2CmGUtg%2Fxh0%2B1528OdkXdi%2BvlUBn5tDMZmxwqznB4ukAoyPnyBBoUZc3g%3D%3D"></script>
+</body>
+</html>
