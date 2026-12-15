@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ultimate Billiards Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#140c08;font-family:'Rajdhani','Trebuchet MS',sans-serif;color:#f6ead2;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+.ttl{font-family:'Russo One','Trebuchet MS',sans-serif}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(4px,1vmin,10px);gap:6px;pointer-events:none;z-index:5}
+.panel{background:linear-gradient(180deg,rgba(40,22,12,.88),rgba(20,10,6,.88));border:2px solid #c99a4a;border-radius:10px;padding:clamp(3px,.8vmin,8px) clamp(6px,1.4vmin,14px);min-width:clamp(80px,18vmin,170px);box-shadow:0 4px 14px rgba(0,0,0,.5);transition:all .3s}
+.panel.on{border-color:#ffd56b;box-shadow:0 0 16px rgba(255,200,80,.7)}
+.panel .nm{font-family:'Russo One',sans-serif;font-size:clamp(11px,2.2vmin,18px);color:#ffd56b;text-shadow:0 2px 0 #000}
+.panel .sc{font-family:'Russo One',sans-serif;font-size:clamp(16px,3.6vmin,30px);text-shadow:0 2px 0 #000}
+.panel .sb{font-size:clamp(10px,1.9vmin,15px);font-weight:700;opacity:.9}
+#center{flex:1;text-align:center;font-family:'Russo One',sans-serif;font-size:clamp(11px,2.3vmin,20px);text-shadow:0 2px 3px #000,0 0 8px #000;padding-top:4px}
+#msg{margin-top:4px;color:#ffe9a8;font-size:clamp(12px,2.6vmin,22px);transition:opacity .4s}
+#strike{position:fixed;right:clamp(8px,2vmin,22px);bottom:clamp(8px,2vmin,22px);width:clamp(74px,15vmin,130px);height:clamp(74px,15vmin,130px);border-radius:50%;z-index:6;border:none;cursor:pointer;
+background:conic-gradient(#ff5a2a calc(var(--p,0)*1turn),rgba(255,255,255,.12) 0);padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#strike span{display:flex;width:100%;height:100%;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffcf6b,#c9741c 60%,#7a3a0c);color:#2a1205;font-family:'Russo One',sans-serif;font-size:clamp(12px,2.8vmin,22px);text-shadow:0 1px 0 #ffe3a0;box-shadow:inset 0 -4px 8px rgba(0,0,0,.4)}
+#strike.dis{opacity:.4;filter:grayscale(.6)}
+.sbtn{position:fixed;z-index:7;background:rgba(30,16,8,.85);border:2px solid #c99a4a;color:#ffd56b;border-radius:8px;font-family:'Russo One',sans-serif;font-size:clamp(10px,2vmin,15px);padding:5px 9px;cursor:pointer}
+#mute{left:clamp(6px,1vmin,10px);bottom:clamp(6px,1vmin,10px)}
+#menuB{left:clamp(60px,12vmin,90px);bottom:clamp(6px,1vmin,10px)}
+#skip{right:12px;top:50%;display:none}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:radial-gradient(ellipse at center,rgba(30,15,6,.55),rgba(8,4,2,.9))}
+.card{background:linear-gradient(180deg,#3a2012,#1b0e07);border:3px solid #c99a4a;border-radius:16px;padding:clamp(10px,2.5vmin,26px);max-width:min(94vw,720px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.7);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.card h1{margin:0 0 4px;font-family:'Russo One',sans-serif;font-size:clamp(20px,5.5vmin,46px);color:#ffd56b;text-shadow:0 3px 0 #6b3a0c,0 0 18px rgba(255,180,60,.5)}
+.card p{margin:4px 0;font-size:clamp(12px,2.3vmin,18px)}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(92px,20vmin,150px),1fr));gap:6px;margin:10px 0}
+.gb{background:linear-gradient(180deg,#1f6b44,#0e3a24);border:2px solid #3fa56c;color:#eafff0;border-radius:8px;padding:clamp(5px,1.2vmin,10px) 4px;font-family:'Russo One',sans-serif;font-size:clamp(10px,2vmin,15px);cursor:pointer;transition:transform .15s}
+.gb:hover{transform:scale(1.05)}
+.gb.sel{background:linear-gradient(180deg,#ffcf6b,#c9741c);color:#2a1205;border-color:#fff0c0}
+.big{background:linear-gradient(180deg,#ff8a3a,#c43d10);border:2px solid #ffd09a;color:#fff;font-family:'Russo One',sans-serif;font-size:clamp(14px,3.2vmin,24px);padding:8px 26px;border-radius:30px;cursor:pointer;margin:6px;text-shadow:0 2px 0 #6a1d05;box-shadow:0 5px 0 #6a1d05}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6a1d05}
+#banner{position:fixed;left:0;right:0;bottom:22%;text-align:center;font-family:'Russo One',sans-serif;font-size:clamp(14px,3.6vmin,32px);color:#9dffb8;text-shadow:0 0 10px #0f8,0 2px 2px #000;pointer-events:none;z-index:6;transition:opacity .3s}
+#hint{position:fixed;left:50%;bottom:clamp(6px,1vmin,10px);transform:translateX(-50%);font-size:clamp(10px,1.8vmin,14px);opacity:.75;text-shadow:0 1px 2px #000;pointer-events:none;z-index:5;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="hud" style="display:none">
+  <div class="panel" id="p0"><div class="nm">YOU</div><div class="sc" id="s0">0</div><div class="sb" id="g0"></div></div>
+  <div id="center"><div id="modeT">8 BALL</div><div id="msg"></div></div>
+  <div class="panel" id="p1" style="text-align:right"><div class="nm">CPU</div><div class="sc" id="s1">0</div><div class="sb" id="g1"></div></div>
+</div>
+<div id="banner"></div>
+<div id="hint" style="display:none">Mouse / drag to aim · ←→ fine aim · Hold SPACE or STRIKE, release to shoot</div>
+<button id="strike" class="dis" style="display:none"><span>STRIKE</span></button>
+<button id="mute" class="sbtn">🔊</button>
+<button id="menuB" class="sbtn" style="display:none">MENU</button>
+<button id="skip" class="sbtn">SKIP ▶▶</button>
+<div id="menu" class="ov"><div class="card">
+  <h1>ULTIMATE BILLIARDS<br>CHALLENGE</h1>
+  <p>6ft bar table · The Cue &amp; Cushion Super Pub · You vs Computer</p>
+  <div id="grid"></div>
+  <button class="big" id="begin">BEGIN</button>
+  <p id="stats" style="opacity:.8"></p>
+  <p style="opacity:.7;font-size:clamp(10px,1.8vmin,14px)">Aim with mouse (or drag) · Hold SPACE / STRIKE to power, release to shoot</p>
+</div></div>
+<div id="over" class="ov" style="display:none"><div class="card">
+  <h1 id="oT">YOU WIN!</h1><p id="oM"></p><p id="oS" style="font-size:clamp(14px,3vmin,24px)"></p><p id="oB" style="opacity:.8"></p>
+  <button class="big" id="again">PLAY AGAIN</button><button class="big" id="toMenu" style="background:linear-gradient(180deg,#5a7a9a,#2a3a5a);box-shadow:0 5px 0 #121a2a">MENU</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/bZBp3uKi8FezOMPGJa1prvUhcMy2/sessions/YPzBiOWuuy9xGnlWObN2/games/1ZXHzCZPOklBL3R2cL3P.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=X7qn4QTtbdNv5DDBbC%2FjY%2BFo8WR1lskZHQQwlOUqjhJGehJhwY4dFIal5QFWQcD8i3Up1JyCSNbcM4ur4OzeSYaRuwsk46L8mEAVb0mv3bK4yE4j%2FYkqFYX35t7lMxHHx1gN3EUEvsJnHdpZdEoWYKle5IG4TwGYEPm0GiSbNZnqg4wsf8Cpc4R6uYvwXvv6s%2FtEr1W7BKNzDJN%2FSlRXK79Jwv%2B2yi3TfPqyc0PCKoz4SS2iSHCG9BWXjcgjVeOZUrSIuUuNCryPOKjrw9pzUAZJfqPostoIyBNHL00jjSzADDeQSN8Mc02eNWGbW50dqfz22SW1L%2FIbbZSjW8o7bg%3D%3D"></script>
+</body>
+</html>
