@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Arcane Duel: Wizard Wars</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#120a24;font-family:'Fredoka','Trebuchet MS',sans-serif;color:#f6eedc;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.2,1.4,.4,1);width:min(95vw,720px);max-height:94vh;overflow-y:auto;box-sizing:border-box;padding:clamp(8px,2.2vmin,20px);background:linear-gradient(160deg,rgba(60,28,100,.95),rgba(22,12,48,.97));border:2px solid #f4c95d;border-radius:18px;box-shadow:0 0 40px rgba(180,120,255,.35),inset 0 0 30px rgba(0,0,0,.5);text-align:center;z-index:3}
+.panel.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,7vmin,58px);margin:.1em 0;color:#f4c95d;text-shadow:0 3px 0 #5b2a86,0 0 18px rgba(255,200,90,.6);letter-spacing:2px}
+h2{font-family:'Cinzel',serif;font-size:clamp(17px,4.3vmin,30px);margin:.15em 0 .3em;color:#f4c95d;text-shadow:0 2px 0 #3a1760}
+h3{font-family:'Cinzel',serif;font-size:clamp(12px,2.7vmin,16px);margin:.5em 0 .3em;color:#cfa8ff}
+p{margin:.3em 0;font-size:clamp(11px,2.6vmin,16px)}
+.btn{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(12px,3vmin,19px);padding:.5em 1.1em;margin:.25em;border:none;border-radius:12px;cursor:pointer;color:#2a1240;background:linear-gradient(#ffe39a,#f4b83d);box-shadow:0 4px 0 #9a6514,0 0 14px rgba(255,200,90,.4);transition:transform .12s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:linear-gradient(#b98cff,#7a3fd0);color:#fff;box-shadow:0 4px 0 #3e1a78}
+.btn.sm{font-size:clamp(10px,2.4vmin,14px);padding:.35em .8em}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(4px,1.2vmin,8px)}
+.opt{padding:clamp(4px,1vmin,8px) clamp(8px,1.6vmin,12px);border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);cursor:pointer;font-size:clamp(11px,2.6vmin,15px)}
+.opt.sel{border-color:#f4c95d;background:rgba(244,201,93,.22);box-shadow:0 0 10px rgba(244,201,93,.5)}
+.sw{width:clamp(22px,5vmin,34px);height:clamp(22px,5vmin,34px);border-radius:50%;cursor:pointer;border:3px solid rgba(255,255,255,.25)}
+.sw.sel{border-color:#fff;box-shadow:0 0 10px #fff}
+input,textarea{font-family:'Fredoka',sans-serif;font-size:clamp(12px,2.8vmin,16px);padding:.3em .6em;border-radius:10px;border:2px solid #cfa8ff;background:#1b0f33;color:#fff;text-align:center;box-sizing:border-box}
+#iName{width:min(60vw,240px)}
+textarea{width:100%;resize:none;height:3.2em;font-size:clamp(9px,2vmin,12px);text-align:left;user-select:text;-webkit-user-select:text}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,24vmin,150px),1fr));gap:clamp(5px,1.1vmin,8px)}
+.card{padding:clamp(4px,1.1vmin,8px);border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer;text-align:left;font-size:clamp(10px,2.2vmin,13px);transition:transform .15s;position:relative}
+.card b{font-size:clamp(11px,2.6vmin,15px)}
+.card.sel{border-color:#f4c95d;background:rgba(244,201,93,.2);transform:scale(1.03)}
+.card.lock{opacity:.4;cursor:default;filter:grayscale(.8)}
+.card .ic{font-size:clamp(16px,3.6vmin,22px);float:left;margin-right:6px}
+#prev{width:clamp(70px,16vmin,110px);height:clamp(70px,16vmin,110px);display:block;margin:0 auto}
+.topb{position:absolute;top:6px;z-index:5;width:38px;height:38px;border-radius:50%;border:2px solid #f4c95d;background:rgba(30,15,60,.85);color:#fff;font-size:17px;cursor:pointer}
+#mute{right:8px}#quit{right:52px;display:none}
+.small{opacity:.78;font-size:clamp(9px,2.2vmin,13px)}
+.bar{height:10px;border-radius:6px;background:#1b0f33;border:1px solid #cfa8ff;overflow:hidden;margin:4px auto;width:min(80%,360px)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b98cff,#f4c95d)}
+.up{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:10px;padding:3px 8px;font-size:clamp(10px,2.3vmin,14px);min-width:clamp(130px,30vmin,200px)}
+.slot{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 6px;margin:4px 0;font-size:clamp(10px,2.3vmin,14px)}
+.slot input{flex:1;min-width:0;text-align:left}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="mute" class="topb">🔊</button>
+<button id="quit" class="topb">✖</button>
+
+<div class="panel show" id="pTitle">
+  <h1>Arcane Duel</h1>
+  <h3>Wizard Wars</h3>
+  <p>Pick one of 5 wizard orders, level them to 20, unlock spells &amp; upgrades, and battle up to 6 wizards across 5 battlefields.</p>
+  <p class="small">Move: WASD/Arrows · Aim: mouse · Cast: Left/Right click or 1-4 (Q E R F)<br>Touch: drag left side to move · tap spell buttons (auto-aim)<br>Hide in bushes, mist &amp; snowdrifts to vanish from enemy sight!</p>
+  <p id="tBest" style="color:#f4c95d"></p>
+  <button class="btn" id="bPlay">Tap to Start</button>
+</div>
+
+<div class="panel" id="pClass">
+  <h2>Choose Your Wizard</h2>
+  <canvas id="prev" width="120" height="120"></canvas>
+  <input id="iName" maxlength="14" value="Merlin">
+  <div class="grid" id="gClass" style="margin-top:8px"></div>
+  <h3>Robe Colour</h3><div class="row" id="rCol"></div>
+  <button class="btn" id="bToBook">Spellbook ➜</button>
+</div>
+
+<div class="panel" id="pBook">
+  <h2 id="bkTitle">Spellbook</h2>
+  <p id="bkLv"></p>
+  <div class="bar"><i id="bkXp"></i></div>
+  <h3>Upgrades <span id="bkPts" style="color:#f4c95d"></span></h3>
+  <div class="row" id="rUp"></div>
+  <h3>Spells <span class="small">(equip up to 4 · new spells unlock as you level)</span></h3>
+  <div class="grid" id="gSpells"></div>
+  <p id="sCount"></p>
+  <div class="row">
+    <button class="btn alt" id="bBk1">◀ Wizards</button>
+    <button class="btn" id="bToParty">Battle Setup ➜</button>
+  </div>
+</div>
+
+<div class="panel" id="pParty">
+  <h2>Battle Setup</h2>
+  <h3>Battlefield</h3>
+  <div class="row" id="rMap"></div>
+  <h3>Wizards in Arena</h3>
+  <div class="row" id="rCount"></div>
+  <div id="slots" style="margin-top:6px"></div>
+  <h3>Invite Friends</h3>
+  <p class="small">Send your invite code to friends. Paste theirs into a slot above to bring their wizard — with their exact class, level, upgrades and spells — into your arena (piloted by arcane AI).</p>
+  <textarea id="myCode" readonly></textarea>
+  <div class="row">
+    <button class="btn alt sm" id="bCopy">📋 Copy My Code</button>
+  </div>
+  <div class="row">
+    <button class="btn alt" id="bPt1">◀ Spellbook</button>
+    <button class="btn" id="bFight">⚔ Begin Battle</button>
+  </div>
+</div>
+
+<div class="panel" id="pResult">
+  <h1 id="rTitle">Victory</h1>
+  <p id="rMsg"></p>
+  <p id="rScore" style="font-size:clamp(18px,4.5vmin,28px);color:#f4c95d"></p>
+  <p id="rBest"></p>
+  <p id="rXp"></p>
+  <div class="bar"><i id="rXpBar"></i></div>
+  <p id="rLv" style="color:#9affb0"></p>
+  <div class="row">
+    <button class="btn" id="bAgain">Rematch</button>
+    <button class="btn alt" id="bEdit">Spellbook</button>
+    <button class="btn alt" id="bMenu">Menu</button>
+  </div>
+</div>
+
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/O0HW7Ttlo5aMyDSSQ7WzkljPvGh1/sessions/yCB5o1bjcdgtNhGFrMVQ/games/TIjGr9x5057rqNuVoKXf.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=mGSPTG%2BZHuCWJKKHINBYutIooNlUJJQ1j2XKn%2BD2JT2mkq%2BwyvWqvocKGjVvHYOlXSeXu6qJXdzH9McoeaCjuDbIOpiwi9DCxgPgILTl9h7Ol82UjjCwp9vVoSxsO3VcCp%2FqzxVtLbrvaacH2LmhEGe1Xezx7QzfSX%2Fb5aaIrGczmhNzcW2%2FOM%2F1otgmGNErf5FOqfmoIoZgEWzcT4vkXnZwBTqsMORunRd2uavgrMiZT95wFo3YwQY1KeutQwDmjr36keKV4tk00nTxv5iO29vjihwxk7HNcki8hm28zb2PM4hwJ%2Bg%2Bjx44eBPRsm%2BV1NROiUnm0UnGhQYguDk%2BYQ%3D%3D"></script>
+</body>
+</html>
