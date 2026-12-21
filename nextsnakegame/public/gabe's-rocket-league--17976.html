@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rocket Ball Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0f24;font-family:'Russo One','Trebuchet MS',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#score{position:absolute;top:1vmin;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;font-size:clamp(16px,4.5vmin,40px);text-shadow:0 2px 4px #000}
+#score div{padding:.2em .6em}
+#bs{background:linear-gradient(#3a8bff,#1550c0);border-radius:.3em 0 0 .3em}
+#os{background:linear-gradient(#ff9a3a,#d05a10);border-radius:0 .3em .3em 0}
+#tm{background:rgba(10,15,36,.85);min-width:3.2em;text-align:center}
+#boost{position:absolute;right:2vmin;bottom:2vmin;width:clamp(70px,18vmin,150px);height:clamp(70px,18vmin,150px)}
+#boostTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5vmin,44px);text-shadow:0 2px 4px #000}
+#msg{position:absolute;top:35%;width:100%;text-align:center;font-size:clamp(28px,10vmin,90px);text-shadow:0 0 20px #3a8bff,0 4px 6px #000;opacity:0;transition:opacity .3s,transform .3s}
+#cam{position:absolute;left:2vmin;top:2vmin;font-size:clamp(10px,2.4vmin,16px);opacity:.8;text-shadow:0 1px 2px #000}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(20,40,100,.75),rgba(5,8,20,.95));text-align:center;z-index:10;padding:2vmin;box-sizing:border-box}
+.screen h1{margin:0;font-size:clamp(30px,10vmin,96px);background:linear-gradient(#7fd0ff,#3a8bff 50%,#ff8a2a 51%,#ffc070);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 4px #000)}
+.screen p{margin:.5em;font-size:clamp(11px,2.8vmin,20px);color:#cfe0ff;max-width:90vw}
+.btn{pointer-events:auto;margin-top:2vmin;font-family:inherit;font-size:clamp(16px,4vmin,32px);padding:.5em 1.4em;border:none;border-radius:.5em;color:#fff;background:linear-gradient(#ffae4a,#e05a10);box-shadow:0 4px 0 #8a3000,0 6px 14px #000;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3000}
+#mute{position:fixed;top:2vmin;right:2vmin;z-index:20;pointer-events:auto;font-size:clamp(14px,3.5vmin,26px);background:rgba(0,0,0,.5);border:2px solid #fff4;border-radius:50%;width:2em;height:2em;color:#fff;cursor:pointer}
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+.tb{position:absolute;pointer-events:auto;width:clamp(48px,13vmin,90px);height:clamp(48px,13vmin,90px);border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vmin,26px);color:#fff}
+.tb.on{background:rgba(58,139,255,.5)}
+</style>
+</head>
+<body>
+<div id="hud">
+<div id="score"><div id="bs">0</div><div id="tm">3:00</div><div id="os">0</div></div>
+<div id="cam">BALL CAM: ON (C)</div>
+<div id="msg"></div>
+<svg id="boost" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(0,0,0,.55)" stroke="#223" stroke-width="10"/><circle id="ring" cx="50" cy="50" r="42" fill="none" stroke="#ffa630" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="0" transform="rotate(-90 50 50)" stroke-linecap="round"/></svg>
+<div id="boostTxt" style="position:absolute;right:2vmin;bottom:2vmin;width:clamp(70px,18vmin,150px);height:clamp(70px,18vmin,150px);inset:auto 2vmin 2vmin auto">33</div>
+</div>
+<button id="mute">🔊</button>
+<div id="touch">
+<div class="tb" data-k="left" style="left:2vmin;bottom:16vmin">◀</div>
+<div class="tb" data-k="right" style="left:30vmin;bottom:16vmin">▶</div>
+<div class="tb" data-k="up" style="left:16vmin;bottom:30vmin">▲</div>
+<div class="tb" data-k="down" style="left:16vmin;bottom:2vmin">▼</div>
+<div class="tb" data-k="jump" style="right:24vmin;bottom:4vmin">JUMP</div>
+<div class="tb" data-k="boost" style="right:4vmin;bottom:24vmin">BOOST</div>
+</div>
+<div class="screen" id="title"><h1>ROCKET BALL<br>ARENA</h1>
+<p>Drive · Boost · Jump · Flip · Fly — score more goals in 3 minutes!</p>
+<p>W/S or ↑/↓ drive · A/D or ←/→ steer · SPACE jump (double-jump / flip with direction) · SHIFT boost · Q/E air roll · C ball cam</p>
+<p id="bestT"></p>
+<button class="btn" id="startBtn">PLAY</button></div>
+<div class="screen" id="over" style="display:none"><h1 id="ovT">VICTORY</h1><p id="ovS"></p><p id="ovB"></p><button class="btn" id="againBtn">PLAY AGAIN</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/N8dJKFywqEdqfsHmicf82bgKBUH3/sessions/w24Xf3tEHC2HMTKLy0d4/games/p9gFndJNJrPo4Hedni2d.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=Zn4n71I6Q8dKFVA53q%2BAELIvmsxbu3GpdCRvc69XWW6Pd1mgFKDpsRJGx710ISbgrx3Zfq%2BTBrzB74udEw8y4Au6rkXQr28SsFaR0s7FOmsUd0TKZPtb0TmwKI3BxU8rOoIcmok%2B0jaQvRiS%2BhPHpKcdhhvv6MQpa%2FNdOoUK52b0t1iHszHu6lrUsn5%2FgngN6vAGAx6golu0ainKdJtUtgRwAarJ14p1PvDFAUQJwWRPxvqUJriI%2BA3rd5XlTUqT3JUSQXlXiOUERsiNI0OSQsqvu0a80%2Bm8ySt7kTLb5EmxPp4M%2BA9E8GdlQeFLXfLvcRevA06fy2E3VhlGClqADQ%3D%3D"></script>
+</body>
+</html>
