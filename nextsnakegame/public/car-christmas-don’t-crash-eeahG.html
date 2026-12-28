@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Snowfall City Heist — An Original Festive 3D Open-World Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1830;font-family:'Fredoka','Trebuchet MS',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,40,80,.75),rgba(5,10,25,.95));z-index:20;text-align:center;padding:12px;box-sizing:border-box;transition:opacity .4s}
+.hidden{display:none!important}
+h1{font-family:'Bungee','Impact',sans-serif;font-size:clamp(26px,8vmin,72px);margin:0;line-height:1;color:#ffe9a8;text-shadow:0 4px 0 #b3202c,0 8px 18px rgba(0,0,0,.6)}
+h2{font-family:'Bungee','Impact',sans-serif;font-size:clamp(20px,6vmin,48px);margin:0 0 8px;color:#ff5a5a;text-shadow:0 3px 0 #000}
+.sub{font-size:clamp(12px,2.6vmin,18px);opacity:.85;margin:6px 0 12px;max-width:560px}
+.btn{font-family:'Bungee','Impact',sans-serif;font-size:clamp(14px,3.4vmin,24px);border:none;border-radius:14px;padding:clamp(8px,1.8vmin,14px) clamp(18px,4vmin,34px);margin:5px;cursor:pointer;color:#fff;background:linear-gradient(#e53b3b,#a3171f);box-shadow:0 5px 0 #5d0b10,0 8px 16px rgba(0,0,0,.4);transition:transform .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5d0b10}
+.btn.green{background:linear-gradient(#3ccb6a,#178a3b);box-shadow:0 5px 0 #0b4a1e,0 8px 16px rgba(0,0,0,.4)}
+.login{display:flex;align-items:center;justify-content:center;gap:10px;width:min(300px,80vw);font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(14px,3vmin,18px);padding:10px;border-radius:12px;border:none;margin:5px;cursor:pointer}
+.apple{background:#000;color:#fff;border:2px solid #444}
+.google{background:#fff;color:#333}
+.guest{background:#2b4a7a;color:#fff}
+.note{font-size:clamp(10px,2vmin,13px);opacity:.6;max-width:420px;margin-top:8px}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px 12px;z-index:10;pointer-events:none;font-family:'Bungee','Impact',sans-serif;font-size:clamp(11px,2.8vmin,20px);text-shadow:0 2px 0 #000,0 0 6px #000}
+#hud .r{text-align:right}
+#stars{color:#ffd23f;letter-spacing:2px}
+#msg{position:fixed;top:22%;left:0;right:0;text-align:center;font-family:'Bungee',sans-serif;font-size:clamp(16px,4.5vmin,34px);color:#ffe9a8;text-shadow:0 3px 0 #b3202c,0 0 10px #000;z-index:11;pointer-events:none;opacity:0;transition:opacity .3s}
+#mute{position:fixed;bottom:10px;right:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
+#touch{position:fixed;inset:auto 0 0 0;height:0;z-index:12}
+.tb{position:fixed;bottom:12px;width:clamp(52px,14vmin,80px);height:clamp(52px,14vmin,80px);border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:clamp(18px,5vmin,30px);display:flex;align-items:center;justify-content:center;font-family:'Bungee',sans-serif}
+#tL{left:12px}#tR{left:calc(24px + clamp(52px,14vmin,80px))}
+#tG{right:12px;bottom:calc(66px + clamp(52px,14vmin,80px))}#tB{right:calc(24px + clamp(52px,14vmin,80px));bottom:66px}
+#tE{right:12px;bottom:66px;background:rgba(60,203,106,.4);font-size:clamp(11px,3vmin,16px)}
+#steal{position:fixed;bottom:22%;left:0;right:0;text-align:center;font-weight:700;font-size:clamp(13px,3vmin,20px);z-index:11;pointer-events:none;text-shadow:0 2px 0 #000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div><div id="player">Guest</div><div>SCORE <span id="score">0</span></div><div style="font-size:.7em">🎁 <span id="gifts">0</span></div></div>
+  <div class="r"><div id="stars">☆☆☆☆☆</div><div style="font-size:.6em">CAR #<span id="carid">1</span> / 1,000,000</div><div style="font-size:.6em">👥 100 CITIZENS</div></div>
+</div>
+<div id="msg"></div>
+<div id="steal"></div>
+<div id="touch" class="hidden">
+  <div class="tb" id="tL">◀</div><div class="tb" id="tR">▶</div>
+  <div class="tb" id="tG">▲</div><div class="tb" id="tB">▼</div><div class="tb" id="tE">STEAL</div>
+</div>
+<button id="mute">🔊</button>
+
+<div id="login" class="screen">
+  <h1>SNOWFALL<br>CITY HEIST</h1>
+  <div class="sub">An original festive 3D open-world driving game. Sign in to save your profile name.</div>
+  <button class="login apple" data-p="Apple"> Continue with Apple</button>
+  <button class="login google" data-p="Google"><b style="color:#4285f4">G</b> Continue with Google</button>
+  <button class="login guest" data-p="Guest">Play as Guest</button>
+  <div class="note">Demo sign-in: creates a local profile on this device only. No account data is sent anywhere.</div>
+</div>
+
+<div id="title" class="screen hidden">
+  <h1>SNOWFALL<br>CITY HEIST</h1>
+  <div class="sub" id="welcome">Welcome!</div>
+  <div class="sub">🚗 WASD / Arrows to drive · <b>E</b> to steal a nearby car<br>🎁 Grab presents · 🚓 Don't let the cops catch you!<br>1,000,000 unique cars · 100 citizens · 🎄 Christmas music</div>
+  <button class="btn green" id="playBtn">▶ PLAY</button>
+  <div class="note">Best: <span id="bestT">0</span></div>
+</div>
+
+<div id="over" class="screen hidden">
+  <h2>BUSTED!</h2>
+  <div class="sub" style="font-size:clamp(16px,4vmin,28px)">Score: <b id="fScore">0</b><br>Best: <b id="fBest">0</b></div>
+  <div class="sub">Presents: <span id="fGifts">0</span> · Cars stolen: <span id="fStolen">0</span></div>
+  <button class="btn green" id="againBtn">↻ PLAY AGAIN</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/NDwaik5dIeS58ayDeJZt4eydLLk1/sessions/GMTuW2bTFryDHsdufn9M/games/sxp4i356UwXDa5qIJoIt.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=vUjr5gZQzxCX2qPd6XEUnvTPfx2itZPZDrGzgbokVQj%2BsR84xRd6QAbeg01orAVEOFeY0i1ALhkqDmwy1BptnS14EbZbELF9tcfFhsMlLeEn6EkJXKuDlUJGxyWncuVeCwjidGzwWADEw71gGl3VIyYfz4d9m9bSxRk5oMa0KxiK7NnOj2BzJhNHcgHwQ0B%2FbWb2KTpYPIGYgdmMatfpm2x0dCjQtwHvfFlXHVtpl7vZdCgJfEr7cwWHgfMnnkV0xfB85DTPGlUn6C0wZhBgvFSdYk0Wn4DbCoeauddB2bdPQNWAH58tU04yE14%2FaIiNcBlMJBjKSMYpYJ%2F%2BVhGFxQ%3D%3D"></script>
+</body>
+</html>
