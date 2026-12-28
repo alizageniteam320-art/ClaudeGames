@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stick Brawl 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#120a22;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Fredoka','Trebuchet MS',sans-serif;color:#fff}
+canvas{display:block;position:fixed;inset:0}
+#hud{position:fixed;left:0;right:0;top:0;padding:clamp(6px,1.5vmin,14px);display:flex;align-items:flex-start;gap:clamp(6px,2vmin,18px);pointer-events:none;z-index:5}
+.bar{flex:1;max-width:40vw}
+.bar .nm{font-family:'Bungee','Impact',sans-serif;font-size:clamp(10px,2.4vmin,18px);text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.6)}
+.bar .tr{height:clamp(10px,2.6vmin,20px);background:rgba(0,0,0,.55);border:2px solid #fff;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.bar .fl{position:absolute;top:0;bottom:0;left:0;width:100%;border-radius:8px;transition:width .15s}
+.bar .lag{position:absolute;top:0;bottom:0;left:0;width:100%;background:#fff;opacity:.6;transition:width .8s .2s}
+#pB .fl{background:linear-gradient(#7fe3ff,#1e8cff)}
+#eB .fl{background:linear-gradient(#ff9a7a,#e0213d)}
+#eB{text-align:right}#eB .fl,#eB .lag{left:auto;right:0}
+#mid{text-align:center;font-family:'Bungee','Impact',sans-serif;text-shadow:0 2px 0 #000;min-width:60px}
+#tm{font-size:clamp(16px,4vmin,32px)}#lv{font-size:clamp(9px,1.8vmin,14px);color:#ffd166}
+#combo{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-family:'Bungee',sans-serif;font-size:clamp(18px,5vmin,44px);color:#ffd166;text-shadow:0 3px 0 #a33,0 0 18px #f80;pointer-events:none;opacity:0;transition:opacity .2s;z-index:6}
+#mute{position:fixed;top:clamp(40px,8vmin,70px);right:clamp(6px,1.5vmin,14px);width:clamp(32px,6vmin,46px);height:clamp(32px,6vmin,46px);border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:clamp(14px,3vmin,22px);z-index:20;cursor:pointer}
+#joy{position:fixed;left:clamp(14px,4vmin,40px);bottom:clamp(14px,4vmin,40px);width:clamp(100px,24vmin,170px);height:clamp(100px,24vmin,170px);border-radius:50%;background:radial-gradient(rgba(255,255,255,.12),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.35);z-index:8}
+#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7fd0ff 60%,#1e6cff);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#btns{position:fixed;right:clamp(10px,3vmin,34px);bottom:clamp(10px,3vmin,34px);width:clamp(140px,34vmin,240px);height:clamp(140px,34vmin,240px);z-index:8}
+.b{position:absolute;width:44%;height:44%;border-radius:50%;border:3px solid rgba(255,255,255,.8);font-family:'Bungee',sans-serif;font-size:clamp(9px,2.1vmin,15px);color:#fff;text-shadow:0 2px 0 #000;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.4);cursor:pointer}
+.b.on{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#bP{right:0;bottom:28%;background:radial-gradient(circle at 35% 30%,#ffb36b,#e8590c)}
+#bK{right:28%;bottom:0;background:radial-gradient(circle at 35% 30%,#ff6b8a,#c2185b)}
+#bJ{right:50%;bottom:44%;width:34%;height:34%;background:radial-gradient(circle at 35% 30%,#8ef58e,#2b9348)}
+#bB{right:6%;bottom:68%;width:34%;height:34%;background:radial-gradient(circle at 35% 30%,#9db4ff,#3a50c8)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(rgba(20,8,40,.55),rgba(10,4,20,.9));z-index:30;padding:10px;box-sizing:border-box}
+.ov h1{font-family:'Bungee','Impact',sans-serif;font-size:clamp(30px,10vmin,90px);margin:0;line-height:1;background:linear-gradient(#fff3b0,#ffb703 50%,#fb5607);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a0ca3) drop-shadow(0 0 20px rgba(255,120,0,.5))}
+.ov p{font-size:clamp(12px,2.6vmin,20px);margin:clamp(4px,1.2vmin,10px);text-shadow:0 2px 0 #000;max-width:600px}
+.go{margin-top:clamp(8px,2vmin,20px);font-family:'Bungee',sans-serif;font-size:clamp(16px,4vmin,30px);padding:clamp(8px,1.8vmin,16px) clamp(20px,5vmin,46px);border-radius:40px;border:3px solid #fff;color:#fff;background:linear-gradient(#ff8a3d,#e63946);box-shadow:0 6px 0 #7a1020,0 0 30px rgba(255,100,50,.5);cursor:pointer;animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.06)}}
+.hide{display:none!important}
+.pop{position:fixed;font-family:'Bungee',sans-serif;font-size:clamp(14px,3.4vmin,28px);pointer-events:none;z-index:7;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.7);animation:fp .8s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes fp{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+#flash{position:fixed;inset:0;background:radial-gradient(transparent 50%,rgba(255,0,40,.55));opacity:0;pointer-events:none;z-index:4;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div id="hud" class="hide">
+ <div class="bar" id="pB"><div class="nm">YOU</div><div class="tr"><div class="lag"></div><div class="fl"></div></div></div>
+ <div id="mid"><div id="tm">0</div><div id="lv">FIGHT 1</div></div>
+ <div class="bar" id="eB"><div class="nm" id="eName">RED FURY</div><div class="tr"><div class="lag"></div><div class="fl"></div></div></div>
+</div>
+<div id="combo"></div>
+<div id="flash"></div>
+<button id="mute">🔊</button>
+<div id="joy" class="hide"><div id="knob"></div></div>
+<div id="btns" class="hide">
+ <div class="b" id="bP">PUNCH</div><div class="b" id="bK">KICK</div><div class="b" id="bJ">JUMP</div><div class="b" id="bB">BLOCK</div>
+</div>
+<div class="ov" id="title">
+ <h1>STICK<br>BRAWL 3D</h1>
+ <p>Knock out every challenger in the arena!</p>
+ <p style="opacity:.85">📱 Joystick to move · Drag right side to look · Buttons to fight<br>⌨️ WASD move · J punch · K kick · L/Shift block · Space jump · Drag mouse to look</p>
+ <p style="color:#ffd166">Combo: PUNCH, PUNCH, KICK = power finisher!</p>
+ <p id="bestT"></p>
+ <button class="go" id="startBtn">TAP TO FIGHT</button>
+</div>
+<div class="ov hide" id="end">
+ <h1 id="endH">K.O.!</h1>
+ <p id="endP"></p>
+ <p id="endS" style="font-family:Bungee,sans-serif;color:#ffd166"></p>
+ <button class="go" id="endBtn">PLAY AGAIN</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/MHYjXCj3JFXU8f6H6ZkoZLniwFH2/sessions/dbBHK6UJOEBlRJn8VdGd/games/leARxKYTHQTCaRG2e7C7.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=FGY9beKmIS4dfP3osVv0mmvX7Ctkx4DVwzLH04bJ%2BfqWb%2Fyai46W%2FD0zCs10Ymnkg6kzEueQnntmdsVeACHv0r%2BmfCRYlnnit2Jkhg4tJIoS84KtEK8ZyboayNuajZWR4YtpgrzVV%2Bvrgyf9%2FRDisIWtJFvTqaN2NId%2B3quwsMG%2Bsj1NqNc3m0HMBgudRD%2BJfLn5RbiDZKgjl25i9zWRmUcBII0zQs%2B4yIIZwwYQsnUrLRfTsc1MS%2BhCBJhibJbdT%2BUGvor81KxtA%2FRlBJS77mQL1B8v5OBN711MhMbDlk%2FxoOvtSsuNbCfTSTeReVLlmMApbf9NclkadYV5PmM50w%3D%3D"></script>
+</body>
+</html>
