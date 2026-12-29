@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Speedy Blue Hero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+            touch-action: none;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .screen {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            border: 4px solid #3498db;
+            box-shadow: 0 0 20px #3498db, inset 0 0 20px #3498db;
+            pointer-events: auto;
+            transition: opacity 0.3s;
+        }
+        h1 {
+            color: #f1c40f;
+            text-shadow: 2px 2px 0 #e67e22, 4px 4px 0 #c0392b;
+            font-size: 3rem;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ecf0f1;
+        }
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-family: 'Fredoka', sans-serif;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #c0392b;
+            text-transform: uppercase;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        button:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #c0392b;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            display: none;
+        }
+        .hud-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* Mobile Controls */
+        #mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            display: none;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+        .control-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(52, 152, 219, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 30px;
+            user-select: none;
+        }
+        .btn:active {
+            background: rgba(52, 152, 219, 0.8);
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            #mobile-controls { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="hud">
+    <div class="hud-item">⭕ Rings: <span id="ringCount">0</span></div>
+    <div class="hud-item">🏆 Score: <span id="scoreCount">0</span></div>
+</div>
+
+<div id="mobile-controls">
+    <div class="control-group">
+        <div class="btn" id="btnLeft">◄</div>
+        <div class="btn" id="btnRight">►</div>
+    </div>
+    <div class="control-group">
+        <div class="btn" id="btnJump">▲</div>
+    </div>
+</div>
+
+<div id="ui-layer">
+    <div id="startScreen" class="screen">
+        <h1>Speedy Blue Hero</h1>
+        <p>Run fast, collect rings, and defeat the Evil Nemesis!</p>
+        <p>Controls: Arrow Keys / WASD to move & jump</p>
+        <button id="startBtn">Start Game</button>
+    </div>
+
+    <div id="gameOverScreen" class="screen" style="display: none;">
+        <h1>Game Over</h1>
+        <p>You ran out of rings and got hit!</p>
+        <p>Score: <span id="goScore">0</span></p>
+        <p>Best: <span id="goBest">0</span></p>
+        <button id="restartBtn">Try Again</button>
+    </div>
+
+    <div id="winScreen" class="screen" style="display: none;">
+        <h1>Area Cleared!</h1>
+        <p>You defeated the Nemesis and saved the day!</p>
+        <p>Score: <span id="winScore">0</span></p>
+        <p>Best: <span id="winBest">0</span></p>
+        <button id="winRestartBtn">Play Again</button>
+    </div>
+</div>
+
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/a7jiJssgQLNehAe6GwfPHPX7D4T2/sessions/Gxf26m04IdwMeKeo222K/games/kmDKVdtowSHHX5g1Umfm.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=nM%2F0bm5EKATnGFP27qH9ZplLq2kxxE%2BmzkUQo%2Fi9AmGcl5RLnEruZDirzlaUuRAcDtA%2BBBha4uLQefAtvJRMTOp6IdAwejEopeFguIgK2wny52IUCgyi3t54fPV45Cn%2BUGnQLxHkkN1uKmQg3%2BVGfyoln0sn95Tdm5KmVVo4kF0v1JQms%2FknAcq6WN7jtVB%2FZCTKz6yFBsikj7TA0bQCCmFUTJRrEoBHfH9EU%2F6E1L0a6jGqC8xXHx%2BFICThQl%2BlKdPk4iVsuyIvDsOunjKzGa20wwecD9GIJ6ALPnGeObjca%2F4OMfZL1jMr88%2BeamzsuqjQIF3pO8I0SgULsgWDEg%3D%3D"></script>
+</body>
+</html>
