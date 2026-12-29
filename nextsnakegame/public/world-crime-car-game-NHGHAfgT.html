@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD CRIME: GLOBAL LIFE</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;font-family:'Rajdhani','Trebuchet MS',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 2px 3px #000,0 0 2px #000}
+#tl{top:8px;left:10px;max-width:46vw}
+#money{font-family:'Russo One',sans-serif;font-size:clamp(18px,4vmin,32px);color:#7dff8a}
+#goal{font-size:clamp(11px,2.2vmin,15px);opacity:.85}
+#mission{margin-top:6px;background:rgba(10,16,35,.65);border-left:4px solid #ffcc33;padding:5px 9px;border-radius:4px;font-size:clamp(12px,2.6vmin,17px);font-weight:700;display:none}
+#timer{font-family:'Russo One',sans-serif;font-size:clamp(16px,3.6vmin,26px);color:#ffcc33}
+#tr{top:8px;right:8px;text-align:right}
+#mini{width:clamp(96px,22vmin,170px);height:clamp(96px,22vmin,170px);border:3px solid rgba(255,255,255,.8);border-radius:50%;background:#223;box-shadow:0 3px 10px #000;display:block;margin-left:auto}
+#clock{font-family:'Russo One',sans-serif;font-size:clamp(12px,2.6vmin,18px);margin-top:4px}
+#topbtns{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+.ib{pointer-events:auto;background:rgba(10,16,35,.7);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;font-family:'Russo One',sans-serif;font-size:clamp(11px,2.4vmin,15px);padding:5px 10px;cursor:pointer}
+#carhud{bottom:clamp(8px,3vmin,20px);left:50%;transform:translateX(-50%);text-align:center;display:none}
+#speed{font-family:'Russo One',sans-serif;font-size:clamp(20px,5vmin,38px)}
+#hbar{width:clamp(110px,30vmin,220px);height:10px;background:#300;border:2px solid #fff;border-radius:6px;overflow:hidden;margin:auto}
+#hfill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b3b,#ffd23b,#4dff6a)}
+#prompt{bottom:clamp(70px,16vmin,120px);left:50%;transform:translateX(-50%);font-size:clamp(13px,3vmin,20px);font-weight:700;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:6px;white-space:nowrap;display:none}
+#banner{top:28%;left:0;right:0;text-align:center;font-family:'Russo One',sans-serif;font-size:clamp(22px,6.5vmin,56px);color:#ffcc33;opacity:0;-webkit-text-stroke:1.5px #000;transition:opacity .3s,transform .4s cubic-bezier(.2,1.6,.4,1);transform:scale(.6)}
+#banner.on{opacity:1;transform:scale(1)}
+#banner small{display:block;font-family:'Rajdhani',sans-serif;font-size:.42em;color:#fff;-webkit-text-stroke:0}
+.pop{position:fixed;pointer-events:none;font-family:'Russo One',sans-serif;font-size:clamp(16px,4vmin,28px);color:#7dff8a;text-shadow:0 2px 0 #000,0 0 6px #000;animation:pop 1.2s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes pop{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-60px}}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,30,70,.75),rgba(3,5,15,.92));z-index:10;text-align:center;padding:10px;box-sizing:border-box}
+.screen h1{font-family:'Russo One',sans-serif;font-size:clamp(26px,8vmin,72px);margin:0;line-height:1;background:linear-gradient(#fff3b0,#ffb12b 55%,#e2561b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #000)}
+.screen h2{font-family:'Russo One',sans-serif;font-size:clamp(16px,4vmin,32px);margin:.2em 0;color:#9fd0ff;letter-spacing:.2em}
+.screen p{font-size:clamp(12px,2.6vmin,18px);max-width:620px;margin:.4em}
+.btn{pointer-events:auto;font-family:'Russo One',sans-serif;font-size:clamp(14px,3.2vmin,22px);margin:5px;padding:.5em 1.4em;border-radius:10px;border:3px solid #000;background:linear-gradient(#ffd75a,#f08a1c);color:#201000;cursor:pointer;box-shadow:0 4px 0 #000;transition:transform .12s}
+.btn:hover{transform:translateY(-2px) scale(1.04)}
+.btn.alt{background:linear-gradient(#9fd0ff,#3d7de0);color:#001033}
+.hidden{display:none!important}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:4}
+#joy{position:absolute;left:clamp(10px,3vmin,30px);bottom:clamp(10px,3vmin,30px);width:clamp(100px,26vmin,150px);height:clamp(100px,26vmin,150px);border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(255,255,255,.55)}
+#tbtns{position:absolute;right:clamp(8px,3vmin,24px);bottom:clamp(10px,3vmin,30px);display:grid;grid-template-columns:repeat(2,clamp(52px,13vmin,72px));gap:8px;pointer-events:auto}
+.tb{height:clamp(52px,13vmin,72px);border-radius:50%;background:rgba(10,16,35,.6);border:2px solid rgba(255,255,255,.6);font-family:'Russo One',sans-serif;font-size:clamp(10px,2.6vmin,14px);display:flex;align-items:center;justify-content:center;color:#fff}
+.tb.on{background:rgba(255,200,50,.6)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud" id="tl"><div id="money">$0</div><div id="goal"></div><div id="mission"><div id="mtext"></div><div id="timer"></div></div></div>
+<div class="hud" id="tr"><canvas id="mini" width="170" height="170"></canvas><div id="clock"></div></div>
+<div id="topbtns" class="hidden"><button class="ib" id="pauseB">❚❚ PAUSE</button><button class="ib" id="muteB">🔊</button></div>
+<div class="hud" id="carhud"><div id="speed">0 km/h</div><div id="hbar"><div id="hfill"></div></div></div>
+<div class="hud" id="prompt"></div>
+<div class="hud" id="banner"></div>
+<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div>
+<div id="tbtns"><div class="tb" id="tRun">RUN</div><div class="tb" id="tAct">E<br>ACT</div><div class="tb" id="tCrouch">CRCH</div><div class="tb" id="tJump">JUMP<br>BRAKE</div></div></div>
+
+<div class="screen" id="title"><h1>WORLD CRIME</h1><h2>GLOBAL LIFE</h2>
+<p>Explore the district, steal a ride and make your name.<br><b>WASD/Arrows</b> move · <b>Shift</b> run · <b>Space</b> jump / handbrake · <b>C</b> crouch · <b>E</b> enter car / start mission · <b>Drag mouse</b> camera · <b>P</b> pause</p>
+<p>Complete the <span style="color:#ffcc33">Package Delivery</span> (Shop) and the <span style="color:#58b4ff">Checkpoint Race</span> (Garage) and earn <b>$2000</b> to win. Find hidden gold briefcases. Repair at the Garage.</p>
+<p id="bestT"></p>
+<div><button class="btn" id="newB">TAP / PRESS TO START</button><button class="btn alt hidden" id="contB">CONTINUE</button></div></div>
+
+<div class="screen hidden" id="pause"><h1>PAUSED</h1><p id="saveMsg">&nbsp;</p>
+<button class="btn" id="resB">RESUME</button><button class="btn alt" id="saveB">SAVE GAME</button><button class="btn alt" id="loadB">LOAD GAME</button><button class="btn alt" id="mute2B">SOUND: ON</button><button class="btn alt" id="restB">NEW GAME</button></div>
+
+<div class="screen hidden" id="over"><h1 id="overT">WASTED</h1><p id="overR"></p><p id="overS"></p>
+<button class="btn" id="againB">PLAY AGAIN</button><button class="btn alt" id="overLoadB">LOAD SAVE</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/krqVO5RKxMZTw60LJEAO65wULcV2/sessions/IgQqBkUVtD8QYs7ox1aY/games/NHGHAfgTjkf2ASX9f3z9.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=IFiw%2BlPCF296snS6iw6EvAm7cUEYtNGIV6zOffP1L2ZVUXNcxKURLTtcREEAmuZTng14e6fhyfZH5VNHnU0AU8vow%2BcmMXm%2BEeFd79K4dg4G15YqtpTnAgxB%2BZzln09VbHpZOZfE0I%2BQR%2BSSc25mFjx2B7frJmSy8iyGThSTK1nWSiLyFYe31BnpcPNLGmJ6NoFH9NvJBFW78A%2B3C7lnljLB8d%2BSoRuF1J8BGk1%2FO4evY%2Bad7g6nojGzN2aX3jKTAv%2FF5pn%2FCprsglGkR%2BMqu1OPVjKTjET1qHyge7oM%2BPWMayT1%2B%2FgiqLOpzS3aiJnwLuzQp4IlRnwatbLp2KnZgg%3D%3D"></script>
+</body>
+</html>
