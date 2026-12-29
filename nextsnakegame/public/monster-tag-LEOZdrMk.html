@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Monster Tag: Gore Grounds</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#120a0c;font-family:'Russo One','Trebuchet MS',sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vmin,14px);background:radial-gradient(circle at 50% 40%,rgba(90,10,20,.75),rgba(10,4,6,.95));z-index:10;text-align:center;padding:10px;box-sizing:border-box;overflow:hidden}
+.hidden{display:none!important}
+h1{font-family:'Creepster','Impact',cursive;font-size:clamp(34px,10vmin,96px);margin:0;color:#e3222f;text-shadow:0 4px 0 #3a0006,0 0 24px #ff2a3a;letter-spacing:2px;line-height:1}
+h2{font-family:'Creepster','Impact',cursive;font-size:clamp(28px,8vmin,72px);margin:0;text-shadow:0 3px 0 #000,0 0 18px currentColor}
+p{margin:0;font-size:clamp(11px,2.4vmin,17px);color:#f3d6c8;max-width:560px;text-shadow:0 2px 0 #000}
+.btn{font-family:inherit;font-size:clamp(13px,3vmin,20px);padding:clamp(7px,1.6vmin,12px) clamp(14px,3vmin,26px);border:3px solid #ffb4a0;border-radius:12px;background:linear-gradient(#e3222f,#8a0d17);color:#fff;cursor:pointer;box-shadow:0 5px 0 #3a0006;text-shadow:0 2px 0 #000;transition:transform .15s}
+.btn:hover{transform:scale(1.06)}.btn:active{transform:translateY(3px)}
+.btn.alt{background:linear-gradient(#5aa04a,#2b5e22);border-color:#c8f5a8}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+input{font-family:inherit;font-size:clamp(13px,3vmin,20px);width:8em;text-align:center;text-transform:uppercase;padding:8px;border-radius:10px;border:3px solid #ffb4a0;background:#2a0e12;color:#fff}
+.code{font-size:clamp(20px,5vmin,40px);color:#ffd36b;letter-spacing:6px;text-shadow:0 3px 0 #000}
+#players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:600px}
+.chip{padding:4px 10px;border-radius:20px;font-size:clamp(10px,2.2vmin,14px);border:2px solid #0006;text-shadow:0 1px 0 #000}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+#topbar{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;gap:clamp(8px,3vmin,30px);font-size:clamp(13px,3.2vmin,24px);text-shadow:0 2px 0 #000,0 0 6px #000}
+#timer{color:#ffd36b}#alive{color:#9cf58a}#role{color:#ff6b74}
+#msg{position:absolute;top:22%;width:100%;text-align:center;font-family:'Creepster',cursive;font-size:clamp(26px,7vmin,60px);color:#ff3040;text-shadow:0 3px 0 #000;opacity:0;transition:opacity .3s}
+#flash{position:absolute;inset:0;background:radial-gradient(transparent 30%,rgba(200,0,10,.8));opacity:0;transition:opacity .4s}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 4px #000}
+#mute{position:absolute;top:8px;right:8px;pointer-events:auto;z-index:20;font-size:18px;padding:6px 10px}
+#hint{position:absolute;bottom:8px;width:100%;text-align:center;font-size:clamp(10px,2vmin,14px);color:#fdd;opacity:.8;text-shadow:0 1px 0 #000}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(255,80,80,.25);border:3px solid rgba(255,200,190,.6);display:flex;align-items:center;justify-content:center;font-size:clamp(11px,2.4vmin,16px);text-shadow:0 1px 0 #000}
+#joy{left:16px;bottom:30px;width:min(30vmin,140px);height:min(30vmin,140px);background:rgba(255,255,255,.08)}
+#knob{width:40%;height:40%;border-radius:50%;background:rgba(255,200,190,.6)}
+#armL{right:min(26vmin,120px);bottom:30px;width:min(20vmin,90px);height:min(20vmin,90px)}
+#armR{right:16px;bottom:min(24vmin,110px);width:min(20vmin,90px);height:min(20vmin,90px)}
+</style>
+</head>
+<body>
+<div id="hud" class="hidden">
+  <div id="topbar"><span id="role">MONSTER</span><span id="timer">90</span><span id="alive">Alive: 7</span><span id="room"></span></div>
+  <div id="cross"></div><div id="msg"></div><div id="flash"></div>
+  <div id="hint">Click / Space = swing arms (push off ground & walls) · WASD steer · Mouse look</div>
+  <div id="touch" class="hidden"><div id="joy" class="tb"><div id="knob"></div></div><div id="armL" class="tb">L ARM</div><div id="armR" class="tb">R ARM</div></div>
+</div>
+<button id="mute" class="btn">🔊</button>
+
+<div id="title" class="screen">
+  <h1>MONSTER TAG</h1>
+  <p>Gorilla-style arm-swing arena. One monster. Everyone else runs. The monster must rip through every survivor before the clock hits zero.</p>
+  <div class="row"><button class="btn" id="createBtn">Create Private Room</button></div>
+  <div class="row"><input id="codeIn" maxlength="6" placeholder="CODE"><button class="btn alt" id="joinBtn">Join Code</button></div>
+  <p style="opacity:.7">Best: <span id="bestT">0</span></p>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <p>PRIVATE ROOM CODE</p>
+  <div class="code" id="codeShow">------</div>
+  <div id="players"></div>
+  <p>Choose your gamemode</p>
+  <div class="row"><button class="btn" id="monBtn">😈 Be The Monster</button><button class="btn alt" id="survBtn">🏃 Survive</button></div>
+  <p style="opacity:.7">Swing your arms: each swing pushes you off whatever you touch. Chain swings for speed. Climb walls by swinging against them.</p>
+</div>
+
+<div id="over" class="screen hidden">
+  <h2 id="overT">MONSTER WINS</h2>
+  <p id="overS"></p>
+  <p class="code" id="overScore">0</p>
+  <p>Best: <span id="bestO">0</span></p>
+  <div class="row"><button class="btn" id="againBtn">Play Again</button><button class="btn alt" id="lobbyBtn">Lobby</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/fXuHWDLUtAOOHosBlQYA0RoTPcg2/sessions/fXXzFo5zyQrzKdXRhB8g/games/LEOZdrMk3881BZL16h00.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=L6seeBttDf6TMXBwZ0mRK6divHesF%2BKbsBfblwq%2F%2Brn6lpmfxgLBaJIhnHiqO%2B%2ByeXoLPsdwXjUH0W7%2FTS1PjXHNbAVf1VL13QJ0Nlb%2F5hS9yhEPDKTbNP81a9I4YUb30GsxAs9qfAh5g8fTIZEgJ6lSNOZ8kOFfLIM4KbdNGa9W5ebdOXQ4W7k%2Bs2ZYRa7GJnz9yIrA451Nl%2FQ9QhhQRemzuEuvEDQB1gN8X2%2BJYpiH%2FFXIxHl2rZBqFJRYtBPQXIISq%2BBgUlAJUxWdW3jK1jmPMchdtCJCWIRcf8o2EsxEnmcY9TwNTTem2puC9r%2F5umpEonoPA4%2Bvf88vWJNreA%3D%3D"></script>
+</body>
+</html>
