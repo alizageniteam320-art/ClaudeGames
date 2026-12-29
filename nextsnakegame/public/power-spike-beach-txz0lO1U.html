@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Power Spike Beach</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f2c97d;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Fredoka','Trebuchet MS',sans-serif}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,60,.45);z-index:5}
+#ov.hide{display:none}
+.card{background:linear-gradient(#fff8e8,#ffe2a8);border:4px solid #1d3557;border-radius:22px;padding:clamp(10px,3vmin,26px) clamp(16px,5vmin,40px);text-align:center;box-shadow:0 10px 0 #1d3557,0 20px 40px rgba(0,0,0,.35);max-width:88vw;max-height:88vh;overflow:auto}
+h1{font-family:'Lilita One','Trebuchet MS',sans-serif;margin:0;font-size:clamp(28px,8vmin,64px);color:#ff5a1f;text-shadow:3px 3px 0 #1d3557,-1px -1px 0 #1d3557;letter-spacing:1px}
+h2{font-family:'Lilita One',sans-serif;margin:0;font-size:clamp(24px,6vmin,48px);color:#1d3557}
+p{margin:clamp(4px,1.5vmin,12px) 0;color:#1d3557;font-size:clamp(12px,2.8vmin,18px)}
+.btn{font-family:'Lilita One',sans-serif;font-size:clamp(16px,4vmin,26px);border:3px solid #1d3557;border-radius:14px;padding:clamp(6px,1.5vmin,10px) clamp(14px,3vmin,26px);margin:6px;cursor:pointer;color:#fff;background:linear-gradient(#ff8a3d,#ff4d1a);box-shadow:0 5px 0 #1d3557;transition:transform .1s}
+.btn.b{background:linear-gradient(#4fc3f7,#1e88e5)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1d3557}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ov"><div class="card" id="card"></div></div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/6wkSCECqA9WYFLYPtDapqAAALi43/sessions/GNPqOk7OmEC2JYMcJPcU/games/txz0lO1U9VYChDywT6Lj.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=vMwI2ZNMZ%2FAJQXv7TYHfGXmqZwIQfJgRTZMfW7AJk9OArITec8MxYpUiC4g%2BemeWpahv%2BPA7MmKqora8q3fJwXLRSJOIiBaYmYAg5g0ceCgAycZwzeMZWpwygMXGJj3hENg1jiLHjE2QQFtMZRaYcW1MrJ8KyEvBbLXYKNB9iZtApqqgBsOzw7xDVmNgpCplmu%2BspQZWKGYFqPiVGtr3IIh1SKwGB82ygzxeAYcj09PMHp5H5KJYwkn97gRoDhVWoT3vGUnkwntKwKECzaxP5SlmEokn7effcbB60pWrKm8WDa1MwlBLNbkCuAIXiKeEHDZjGzOafCZ255gnbK5rew%3D%3D"></script>
+</body>
+</html>
