@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pastel Fruit Memory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fdfbfb;
+            --primary-pastel: #FFD3B6;
+            --secondary-pastel: #FFAAA5;
+            --card-back: #A8E6CF;
+            --card-front: #FFFFFF;
+            --text-color: #555555;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+            background: linear-gradient(135deg, var(--bg-color) 0%, #ebedee 100%);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* HUD Header */
+        header {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .btn-mute {
+            background: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            transition: transform 0.2s;
+        }
+
+        .btn-mute:active {
+            transform: scale(0.9);
+        }
+
+        /* Game Board */
+        .game-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1 / 1;
+            perspective: 1000px;
+        }
+
+        /* Cards */
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .card.flipped, .card.matched {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--card-back), #82d8b7);
+            color: white;
+            font-size: 2rem;
+            border: 3px solid rgba(255,255,255,0.4);
+        }
+
+        .card-back::after {
+            content: '?';
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .card-front {
+            background: var(--card-front);
+            transform: rotateY(180deg);
+            border: 3px solid var(--primary-pastel);
+        }
+
+        .card.matched .card-front {
+            border-color: #ffd700;
+            background: #fffdf0;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        /* Overlays (Title / Win Screen) */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(253, 251, 251, 0.9);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .modal {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 90%;
+            width: 350px;
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            color: var(--secondary-pastel);
+            font-size: 2rem;
+        }
+
+        .final-stats {
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+
+        .final-stats p {
+            margin: 10px 0;
+        }
+
+        .best-score {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-pastel), #ff8c85);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 170, 165, 0.4);
+            font-family: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 170, 165, 0.6);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* Confetti Canvas */
+        #confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 101;
+            display: none;
+        }
+
+        @media (max-width: 400px) {
+            .grid {
+                gap: 8px;
+            }
+            .card-face {
+                font-size: 2.2rem;
+                border-radius: 12px;
+            }
+            header {
+                padding: 15px 15px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="stats">
+            <div class="stat-box">
+                <span class="stat-label">Moves</span>
+                <span id="moves-val">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Time</span>
+                <span id="time-val">0:00</span>
+            </div>
+        </div>
+        <button class="btn-mute" id="mute-btn">🔊</button>
+    </header>
+
+    <div class="game-container">
+        <div class="grid" id="grid">
+            <!-- Cards generated via JS -->
+        </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div class="overlay" id="start-screen">
+        <div class="modal">
+            <h1>Pastel Pairs</h1>
+            <p style="margin-bottom: 30px; color: #777;">Find all matching fruits in the shortest time and fewest moves!</p>
+            <button class="btn-primary" id="start-btn">Play Game</button>
+        </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div class="overlay hidden" id="win-screen">
+        <div class="modal">
+            <h1>You Won! 🎉</h1>
+            <div class="final-stats">
+                <p>Time: <strong id="final-time">0:00</strong></p>
+                <p>Moves: <strong id="final-moves">0</strong></p>
+            </div>
+            <div class="best-score" id="best-score-container">
+                Best: <span id="best-time">--</span> &nbsp;|&nbsp; <span id="best-moves">--</span> moves
+            </div>
+            <br>
+            <button class="btn-primary" id="play-again-btn">Play Again</button>
+        </div>
+    </div>
+
+    <canvas id="confetti"></canvas>
+
+    
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/ole965RtW4f6jJI6m5Yl0CQXfG32/sessions/HMcUVHqWnjuORuxPfyqt/games/hb817fDz66IbXthXzWxr.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=ikM%2Bo9R4zjtb%2FPYNSUuLZkha8CKreqqfBYdyGdX3uXVsPBOCo%2BFXch%2FmUfW%2FY4cR%2BHzmsx2OhyZ9qMasAtn5U2a4WqGq4%2FvGyT6AULo8OrWd%2BJx2jvp%2BzfTYUAKgPkyqSYz%2B5%2B%2FSlIRx4DISOXy4ymk8KlRe9xk0uu0zE0mCeHJoaX%2BuIQnulasWjfv64FdB1GBRgWicxoFAPd1eXFayDRNWxDmQiCscQHbmJVCPjbw11slzaUOx%2FGUw%2FTV%2FZy8Riv94lxczF3inpDvEWdeoZ4rMDqFJYYovhiGtGvR2b8HPlXddpXgXNK7cajgSSINBZVXkxi%2FQTNW%2FiGJ6rhoZyg%3D%3D"></script>
+</body>
+</html>
