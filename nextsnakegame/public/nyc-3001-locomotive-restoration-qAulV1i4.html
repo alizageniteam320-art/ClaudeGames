@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NYC 3001 Restoration</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc4dc;font-family:'Roboto Condensed','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0}
+#c canvas{display:block;width:100%;height:100%}
+.title-font{font-family:'Russo One','Trebuchet MS',sans-serif}
+#hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px;z-index:5}
+.box{background:linear-gradient(180deg,rgba(20,26,34,.85),rgba(10,14,20,.85));border:2px solid #c8a24a;border-radius:10px;color:#f3ead2;padding:6px 10px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#obj{font-size:clamp(11px,2.6vmin,17px);max-width:60vw;line-height:1.25}
+#obj b{color:#ffd166;font-family:'Russo One',sans-serif;font-weight:normal}
+#gauges{text-align:right;min-width:clamp(90px,22vmin,170px)}
+#spd{font-family:'Russo One',sans-serif;font-size:clamp(20px,6vmin,40px);color:#ffd166;text-shadow:0 2px 0 #000}
+#spd small{font-size:.4em;color:#ccc}
+.bar{height:8px;background:#333;border-radius:4px;overflow:hidden;margin-top:4px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,#4cd964,#ffd166,#ff5a3c)}
+#thrL,#dmgL{font-size:clamp(9px,2vmin,12px);color:#bbb;margin-top:3px}
+#warn{position:fixed;top:22%;left:50%;transform:translateX(-50%);font-family:'Russo One',sans-serif;color:#ff4d3a;font-size:clamp(16px,5vmin,34px);text-shadow:0 0 8px #000,0 2px 0 #000;display:none;z-index:6;pointer-events:none;text-align:center}
+#controls{position:fixed;bottom:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 10px;z-index:5;pointer-events:none}
+#controls .grp{display:flex;gap:8px;pointer-events:auto}
+.cbtn{width:clamp(52px,13vmin,80px);height:clamp(52px,13vmin,80px);border-radius:50%;border:3px solid #c8a24a;background:radial-gradient(circle at 35% 30%,#4a5562,#1a2028);color:#ffd166;font-family:'Russo One',sans-serif;font-size:clamp(11px,2.8vmin,16px);box-shadow:0 4px 0 #000,0 6px 12px rgba(0,0,0,.5);touch-action:none}
+.cbtn:active,.cbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #000;background:radial-gradient(circle at 35% 30%,#6a5a2a,#2a2010)}
+#panel{position:fixed;right:8px;bottom:8px;width:min(330px,calc(100vw - 16px));max-height:46vh;overflow-y:auto;display:none;z-index:6;font-size:clamp(12px,2.6vmin,15px)}
+#panel h3{margin:2px 0 6px;font-family:'Russo One',sans-serif;color:#ffd166;font-weight:normal;font-size:1.15em}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:6px}
+.pbtn{font-family:'Russo One',sans-serif;border:2px solid #c8a24a;border-radius:8px;background:linear-gradient(#5a4520,#2e2410);color:#ffe6a0;padding:5px 9px;cursor:pointer;font-size:.9em}
+.pbtn:hover{filter:brightness(1.2)}
+.pbtn:disabled{opacity:.4;cursor:default}
+.pbtn.big{width:100%;padding:9px;font-size:1.05em;margin-top:6px;background:linear-gradient(#2f7a3a,#164a1f)}
+.sw{width:clamp(22px,5.5vmin,30px);height:clamp(22px,5.5vmin,30px);border-radius:50%;border:2px solid #555;cursor:pointer;display:inline-block;margin:2px}
+.sw.sel{border-color:#ffd166;box-shadow:0 0 6px #ffd166}
+.st{font-size:.85em;color:#aaa}
+.st.ok{color:#4cd964}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,15,25,.55),rgba(5,8,14,.88));z-index:10;padding:10px;box-sizing:border-box}
+.card{text-align:center;color:#f3ead2;max-width:560px;width:100%}
+.card h1{font-family:'Russo One',sans-serif;font-weight:normal;font-size:clamp(28px,9vmin,64px);margin:0;color:#ffd166;text-shadow:0 4px 0 #6a3a10,0 8px 20px #000;line-height:1}
+.card h2{font-family:'Russo One',sans-serif;font-weight:normal;font-size:clamp(14px,4vmin,24px);margin:6px 0 12px;color:#e8e8e8;text-shadow:0 2px 0 #000}
+.card p{font-size:clamp(12px,3vmin,17px);line-height:1.4;margin:6px 0;text-shadow:0 1px 2px #000}
+.card .go{font-family:'Russo One',sans-serif;font-size:clamp(16px,4.5vmin,26px);padding:10px 26px;border-radius:12px;border:3px solid #ffd166;background:linear-gradient(#c8401e,#7a1f0a);color:#fff;cursor:pointer;margin:10px 6px 0;box-shadow:0 5px 0 #3a0e04;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#mute{position:fixed;left:8px;bottom:calc(clamp(52px,13vmin,80px) + 22px);z-index:11;width:40px;height:40px;border-radius:50%;border:2px solid #c8a24a;background:#1a2028;color:#ffd166;font-size:18px;cursor:pointer}
+#pops{position:fixed;inset:0;pointer-events:none;z-index:8}
+.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,0);font-family:'Russo One',sans-serif;color:#ffd166;font-size:clamp(16px,5vmin,32px);text-shadow:0 3px 0 #000,0 0 10px #000;white-space:nowrap;animation:floatUp 1.6s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}25%{transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-70px)}}
+#hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);color:#fff;font-size:clamp(10px,2.4vmin,14px);text-shadow:0 1px 2px #000;z-index:4;pointer-events:none;text-align:center;display:none;max-width:50vw}
+</style>
+</head>
+<body>
+<div id="c"></div>
+<div id="hud" style="display:none">
+  <div class="box" id="obj"></div>
+  <div class="box" id="gauges">
+    <div id="spd">0 <small>MPH</small></div>
+    <div class="bar"><div id="thrB"></div></div><div id="thrL">THROTTLE 0%</div>
+    <div id="dmgW"><div class="bar"><div id="dmgB" style="background:#ff4d3a"></div></div><div id="dmgL">ENGINE DAMAGE 0%</div></div>
+  </div>
+</div>
+<div id="warn"></div>
+<div id="controls">
+  <div class="grp"><button class="cbtn" id="bBrake">BRAKE</button><button class="cbtn" id="bHorn">HORN</button></div>
+  <div class="grp"><button class="cbtn" id="bDown">▼</button><button class="cbtn" id="bUp">▲</button></div>
+</div>
+<div id="panel" class="box"></div>
+<div id="hint"></div>
+<div id="pops"></div>
+<button id="mute">🔊</button>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/r6J7EAVzTpSRVSpudTW7h1meQ552/sessions/rMrLxhsNpHjRGKeXpnrv/games/qAulV1i43RGaY6cBUlxu.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=PD5c6fwl7ba5j%2Fy7UCHF4wXHOTQsF5cQc4CxBOHhhCRKkDaMRjzK966OcP0HcYEGyx6FPkG%2BmH%2BqACIzkaDZPQ39Ez6VLQlqQ9J%2BVILoPJOBLHfe1C30giCw1nlE8A9v%2BKjzPJ8BWdasM1VTQ49Qa4iYlwDUsnxdVbea2NxgICsyzsex4xiUvzOcMLKDIQJ3%2Bic3MsE4Nk0kF1PHAJArN69pK2PbcDnjBt3xnZUfqOJrb3ZN%2F2hvjbLIiG5SVqsnEZFxlcmtc0hY9pi3k7rZflDgn4I7W1va9pBIOCZJsr2MHBLPd%2BofbhM1GRt4VCrKhcHVOC%2B0ldYxelmc9rOxNg%3D%3D"></script>
+</body>
+</html>
