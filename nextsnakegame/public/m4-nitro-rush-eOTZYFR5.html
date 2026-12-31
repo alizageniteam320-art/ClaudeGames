@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>M4 Nitro Rush 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0618;touch-action:none;}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;}
+body{font-family:'Russo One','Trebuchet MS',sans-serif;color:#fff;}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;}
+#hud{position:fixed;inset:0;pointer-events:none;}
+.box{background:linear-gradient(180deg,rgba(20,20,40,.85),rgba(5,5,15,.85));border:2px solid rgba(0,200,255,.7);border-radius:8px;box-shadow:0 0 14px rgba(0,180,255,.35);padding:4px 12px;text-shadow:0 2px 3px #000;}
+#posBox{position:absolute;top:10px;left:10px;}
+#pos{font-size:clamp(26px,7vmin,48px);line-height:1;color:#ffd23a;}
+#pos small{font-size:.5em;color:#fff;}
+#time{font-family:'Orbitron',monospace;font-size:clamp(12px,3vmin,18px);color:#8fe9ff;}
+#muteBtn{position:absolute;top:10px;right:10px;width:clamp(38px,9vmin,50px);height:clamp(38px,9vmin,50px);border-radius:50%;pointer-events:auto;cursor:pointer;font-size:clamp(16px,4vmin,22px);display:flex;align-items:center;justify-content:center;padding:0;}
+#progWrap{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:clamp(120px,38vw,420px);}
+#progLbl{text-align:center;font-size:clamp(10px,2.4vmin,14px);letter-spacing:2px;color:#cfe;text-shadow:0 2px 3px #000;}
+#prog{position:relative;height:10px;border-radius:5px;background:rgba(0,0,0,.6);border:1px solid #6cf;margin-top:3px;}
+.dot{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;}
+#bottom{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;}
+#speedo{width:clamp(90px,24vmin,170px);height:clamp(90px,24vmin,170px);}
+#nitroWrap{display:flex;align-items:center;gap:6px;margin-top:2px;}
+#nitroWrap span{font-size:clamp(11px,2.6vmin,16px);color:#7ff;text-shadow:0 0 6px #0cf;font-style:italic;}
+#nitroBar{width:clamp(80px,22vmin,170px);height:clamp(9px,2vmin,14px);background:rgba(0,0,0,.7);border:1px solid #0cf;border-radius:3px;overflow:hidden;transform:skewX(-15deg);}
+#nitroFill{height:100%;width:100%;background:linear-gradient(90deg,#0af,#6ff,#ffe14a);box-shadow:0 0 10px #0ff;}
+#banner{position:absolute;top:24%;left:0;right:0;text-align:center;font-size:clamp(22px,7vmin,54px);color:#fff;text-shadow:0 0 18px #0cf,0 3px 4px #000;opacity:0;transition:opacity .5s, transform .5s;transform:scale(.8);font-style:italic;}
+#banner.show{opacity:1;transform:scale(1);}
+#count{position:absolute;top:35%;left:0;right:0;text-align:center;font-size:clamp(60px,22vmin,170px);color:#ffd23a;text-shadow:0 0 30px #f80,0 6px 6px #000;opacity:0;}
+.ctrl{position:absolute;bottom:10px;display:none;gap:8px;pointer-events:auto;}
+.touch .ctrl{display:flex;}
+#ctrlL{left:10px;}
+#ctrlR{right:10px;flex-direction:column;}
+.cb{width:clamp(48px,13vmin,72px);height:clamp(48px,13vmin,72px);border-radius:50%;background:rgba(10,10,30,.55);border:2px solid #0cf;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5vmin,28px);color:#0cf;box-shadow:0 0 10px rgba(0,200,255,.4);}
+.cb.on{background:#0cf;color:#000;transform:scale(.92);}
+#bN{border-color:#ffd23a;color:#ffd23a;}#bN.on{background:#ffd23a;color:#000;}
+#bB{border-color:#ff3a6a;color:#ff3a6a;}#bB.on{background:#ff3a6a;color:#000;}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,10,60,.75),rgba(0,0,0,.92));z-index:10;text-align:center;padding:12px;}
+.hidden{display:none!important;}
+h1{margin:0;font-size:clamp(34px,10vmin,84px);font-style:italic;background:linear-gradient(180deg,#fff,#7fdcff 50%,#1c69d4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0a1a40) drop-shadow(0 0 20px rgba(0,160,255,.6));}
+.stripe{display:flex;height:6px;width:clamp(140px,40vmin,300px);margin:8px auto 12px;transform:skewX(-30deg);}
+.stripe i{flex:1}
+.sub{font-family:'Orbitron',sans-serif;color:#bde;font-size:clamp(11px,2.8vmin,16px);margin:4px 0;line-height:1.5;}
+.btn{margin-top:16px;font-family:'Russo One',sans-serif;font-size:clamp(16px,4.5vmin,26px);padding:12px 34px;border:none;border-radius:8px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3aa0ff,#1c4fd4);box-shadow:0 5px 0 #0b2470,0 0 24px rgba(0,150,255,.6);transform:skewX(-10deg);pointer-events:auto;}
+.btn:active{transform:skewX(-10deg) translateY(3px);box-shadow:0 2px 0 #0b2470;}
+#resPos{font-size:clamp(50px,16vmin,120px);color:#ffd23a;text-shadow:0 0 25px #f80,0 5px 0 #630;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="posBox" class="box"><div id="pos">6<small>/6</small></div><div id="time">0:00.00</div></div>
+  <div id="progWrap"><div id="progLbl">RACE PROGRESS</div><div id="prog"></div></div>
+  <button id="muteBtn" class="box">🔊</button>
+  <div id="banner"></div>
+  <div id="count"></div>
+  <div id="bottom">
+    <canvas id="speedo" width="300" height="300"></canvas>
+    <div id="nitroWrap"><span>NITRO</span><div id="nitroBar"><div id="nitroFill"></div></div></div>
+  </div>
+  <div id="ctrlL" class="ctrl"><div class="cb" id="bL">◀</div><div class="cb" id="bR">▶</div></div>
+  <div id="ctrlR" class="ctrl"><div class="cb" id="bN">N</div><div class="cb" id="bB">B</div></div>
+</div>
+
+<div id="startScr" class="screen">
+  <h1>M4 NITRO RUSH</h1>
+  <div class="stripe"><i style="background:#3cb4ff"></i><i style="background:#1c3c8c"></i><i style="background:#e8202a"></i></div>
+  <div class="sub">Race your <b style="color:#7fdcff">BMW M4</b> against 5 rivals<br>through Neon City, Desert Canyon & Snow Peak!</div>
+  <div class="sub" style="color:#ffd23a">◀ ▶ / A D : Steer &nbsp; ▼ / S : Brake &nbsp; SPACE : Nitro</div>
+  <div class="sub">Grab ⚡ pickups to refill nitro</div>
+  <div class="sub" id="bestTxt"></div>
+  <button class="btn" id="startBtn">TAP TO RACE</button>
+</div>
+
+<div id="endScr" class="screen hidden">
+  <div class="sub" style="font-size:clamp(16px,4vmin,24px)">RACE FINISHED</div>
+  <div id="resPos">1st</div>
+  <div class="sub" id="resTime"></div>
+  <div class="sub" id="resBest"></div>
+  <button class="btn" id="againBtn">RACE AGAIN</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/sENjuyGRGtWpRBEM6rlAJlmPKdt1/sessions/LvsgzJ6A0mIVAimeFPyZ/games/eOTZYFR5eet1v2yO3Ams.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=WwRnJcWEIiEErAbyK0ern9tddsBQT%2FMG4mas%2BRRJ%2BKsQo0H8sHKj88My1PF6JeEiCmNcifH5rDWi2LhSu0QsM%2F1OqviUtNDJoWAlhX0Vv4JJZQ966RykfEYLeZKu1pOirkaI%2BQOEtJfMCcG32ZHejHuTRRtTGQFfcyGt3yzkqTpv6m6FrZwKX1%2B9K3rovxd06SL22lV6XWOeprP2w2SADkh6Bgg2RMbR%2BxP7td%2B4NBsX4ul3l%2FF7VwNwQPckA61moSR%2FI55hh3B1X2cIe3cQY0mGw0xll5T525GHkR5QdJgN2nJuZTshAOHF7BLiA%2FVO7yD8fzi1S9nLpqHLjITpkw%3D%3D"></script>
+</body>
+</html>
