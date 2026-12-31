@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Super Kart GP – SNES Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07021a;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 40px rgba(120,60,255,.35)}
+#scan{position:absolute;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.16) 3px);mix-blend-mode:multiply}
+#mute{position:absolute;top:8px;right:8px;z-index:5;font:10px 'Press Start 2P',monospace;background:rgba(20,10,50,.75);color:#fff;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}
+#touch{position:absolute;left:0;right:0;bottom:0;height:34%;display:none;z-index:4;pointer-events:none}
+.tb{position:absolute;bottom:4%;width:clamp(56px,16vmin,96px);height:clamp(56px,16vmin,96px);border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.6);color:#fff;font:clamp(9px,2.6vmin,14px) 'Press Start 2P',monospace;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
+.tb.on{background:rgba(255,220,60,.5)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="scan"></div>
+<button id="mute">♪ ON</button>
+<div id="touch">
+  <div class="tb" id="tL" style="left:3%">◀</div>
+  <div class="tb" id="tR" style="left:calc(6% + clamp(56px,16vmin,96px))">▶</div>
+  <div class="tb" id="tJ" style="right:calc(6% + clamp(56px,16vmin,96px))">HOP</div>
+  <div class="tb" id="tG" style="right:3%">GAS</div>
+</div>
+
+  <script src="https://storage.googleapis.com/ai-gamebuilder-acf9c.firebasestorage.app/users/0ZJ1v63jSffz6QPLKgW2tJCSIn52/sessions/vwZO0KLB53v532gwBR0K/games/9qMsCMsL9MYKFLO5ks6k.js?GoogleAccessId=ai-gamebuilder-acf9c%40appspot.gserviceaccount.com&Expires=1893456000&Signature=R8KV5hIMbcEsDNhfQk6ND6e73YmQrKZSvtaSWK7IY%2Bh02JWQRj8eNuMYFnc3x9FAWlc5jQ7zZ6KNLAYXe6BHrwchl1uQVAwX7tzv8cSVNcV0bOn%2FCCBeuc5r9mEgvdk7jSez%2BKF8kTXCCbm0CVAeqeZDobwMyVCi8lqA2PvAa8l8zdLEd0Po%2BezmxdhXaM6yOf%2FF2KaCFE64c5PijAVyttV8uBKrn1SkmX0b5SilHqF2IuLESVMiHydhkMlQyFGtkbMFGUCMUHIZI8PYzMCivVT%2BGA2YlGscfB628aiIei28Om08vbwy0dO6O5SYl80ryR61eMI9zyIO47mY7LOZTQ%3D%3D"></script>
+</body>
+</html>
